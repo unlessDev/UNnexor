@@ -128,7 +128,10 @@ Pruebas: **532 aprobadas, 1 omitida**; ruff, black y mypy limpios.
 
 ## 7. Pendiente
 
-1. (Hecho) 2.1.0 publicada con autorización del propietario.
+1. (Hecho) 2.1.0 y 2.1.1 publicadas con autorización del propietario.
+   `main` y `develop` están protegidas (ver CONTRIBUTING.md): todo cambio
+   entra por PR con la CI en verde; el administrador puede saltarse las
+   reglas solo en emergencias.
 2. Prueba manual en el navegador con la extensión 2.1.0 recargada: menú de
    la X → *Consultar…* (la versión instalada de la extensión debe
    actualizarse: la 2.0.0 no envía la pregunta).
