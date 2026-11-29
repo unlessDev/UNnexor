@@ -9,8 +9,8 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 ## [2.1.0] - 2026-11-28
 
 Evolución de experiencia de uso, corrección de «Consultar», formato de
-respuestas y nueva carpeta de datos. Generado y probado localmente; **sin
-publicar** y sin firma Authenticode.
+respuestas y nueva carpeta de datos. Publicada en GitHub Releases
+(`v2.1.0`, 2026-11-29); instalador sin firma Authenticode.
 
 ### Nuevas funcionalidades
 - **Centro de control** (menú ☰ e icono de la bandeja): estado real de

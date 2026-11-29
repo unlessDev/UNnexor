@@ -72,3 +72,14 @@ def qapp():
 
     app = QApplication.instance() or QApplication([])
     yield app
+    # Ventanas que una prueba dejó abiertas: se cierran y destruyen mientras
+    # la QApplication sigue viva. Si las destruye el recolector al salir del
+    # intérprete, Qt puede abortar y el proceso devuelve un código distinto
+    # de 0 aunque todas las pruebas hayan pasado (fallo intermitente en CI).
+    from PySide6.QtCore import QCoreApplication, QEvent
+
+    for widget in QApplication.topLevelWidgets():
+        widget.close()
+        widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
+    app.processEvents()

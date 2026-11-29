@@ -95,7 +95,14 @@ equipo real (Ryzen 5 2600X, 16 GB, RX 590 8 GB).
 - Interfaz: iconos vectoriales propios, menú ☰ por secciones, icono en el
   área de notificación como centro de ventanas.
 
-## 6. Versión 2.1.0 — rama `feature/ux-overhaul` (2026-11-28, sin publicar)
+## 6. Versión 2.1.0 — publicada (2026-11-29)
+
+PR #33 (`feature/ux-overhaul` → `develop`) y PR #34 (`develop` → `main`)
+fusionadas con CI verde; etiqueta `v2.1.0` y
+[GitHub Release](https://github.com/unlessDev/UNnexor/releases/tag/v2.1.0)
+con instalador (también como `UNnexor-Setup-Windows-x64.exe`; el enlace
+`releases/latest/download/...` se verificó con el mismo SHA-256),
+portable, extensiones, SBOM y `SHA256SUMS.txt`.
 
 Detalle completo en `CHANGELOG.md` [2.1.0]. Resumen:
 
@@ -121,9 +128,7 @@ Pruebas: **532 aprobadas, 1 omitida**; ruff, black y mypy limpios.
 
 ## 7. Pendiente
 
-1. Revisar y fusionar el PR de `feature/ux-overhaul` → `develop`; publicar
-   2.1.0 (`develop` → `main`, etiqueta, release con el instalador también
-   como `UNnexor-Setup-Windows-x64.exe`) solo con autorización.
+1. (Hecho) 2.1.0 publicada con autorización del propietario.
 2. Prueba manual en el navegador con la extensión 2.1.0 recargada: menú de
    la X → *Consultar…* (la versión instalada de la extensión debe
    actualizarse: la 2.0.0 no envía la pregunta).
