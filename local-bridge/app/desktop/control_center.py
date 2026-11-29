@@ -311,6 +311,7 @@ class ControlCenter(QMainWindow):
                 except (RuntimeError, TypeError):
                     pass
         self.close()
+        self.deleteLater()
 
 
 __all__ = ["ControlCenter", "HomePage"]

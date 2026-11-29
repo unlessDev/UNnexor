@@ -6,11 +6,30 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-11-29
+
+Versión de mantenimiento sobre 2.1.0.
+
+### Correcciones
+- El Centro de control se destruye explícitamente al cerrar UNnexor, para
+  que ninguna ventana de gestión sobreviva a la aplicación.
+- Suite de pruebas: las ventanas Qt que una prueba dejaba abiertas se
+  cierran al final de la sesión. Antes pytest mostraba todo aprobado pero el
+  proceso terminaba con código distinto de 0 (CI en rojo de forma
+  intermitente).
+
+### Repositorio
+- `main` y `develop` protegidas: solo Pull Requests, comprobaciones
+  obligatorias *Pruebas* y *Empaquetar y verificar*, conversaciones
+  resueltas, sin *force push* ni borrado. Guía paso a paso para
+  contribuidores en `CONTRIBUTING.md` y `.github/CODEOWNERS`.
+- README, CHANGELOG y HANDOFF reflejan la publicación.
+
 ## [2.1.0] - 2026-11-28
 
 Evolución de experiencia de uso, corrección de «Consultar», formato de
-respuestas y nueva carpeta de datos. Generado y probado localmente; **sin
-publicar** y sin firma Authenticode.
+respuestas y nueva carpeta de datos. Publicada en GitHub Releases
+(`v2.1.0`, 2026-11-29); instalador sin firma Authenticode.
 
 ### Nuevas funcionalidades
 - **Centro de control** (menú ☰ e icono de la bandeja): estado real de

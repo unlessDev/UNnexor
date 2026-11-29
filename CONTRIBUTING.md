@@ -51,6 +51,52 @@ cd local-bridge
 Cada PR debe indicar objetivo, cambios, pruebas ejecutadas, riesgos y
 documentación actualizada. No se fusiona con fallos críticos.
 
+## Cómo contribuir paso a paso (ramas protegidas)
+
+`main` y `develop` están **protegidas** en GitHub: nadie puede hacer
+`git push` directo a ellas, reescribir su historia (*force push*) ni
+borrarlas. Todo cambio entra por una **Pull Request** que debe pasar la CI.
+
+1. **Haz un fork** del repositorio (botón *Fork* en GitHub) si no eres
+   colaborador; los colaboradores pueden crear ramas en el propio repo.
+2. Clona tu fork y crea una rama desde `develop`:
+   ```powershell
+   git clone https://github.com/<tu-usuario>/UNnexor.git
+   cd UNnexor
+   git checkout develop
+   git checkout -b feature/mi-mejora
+   ```
+3. Haz tus cambios con pruebas y pasa las puertas de calidad (sección
+   anterior). Comprueba el **código de salida** de pytest, no solo el resumen.
+4. Sube tu rama y abre la PR **hacia `develop`** (nunca hacia `main`):
+   ```powershell
+   git push -u origin feature/mi-mejora
+   gh pr create --base develop --fill
+   ```
+5. La CI ejecuta dos comprobaciones obligatorias: **Pruebas** y
+   **Empaquetar y verificar**. Si alguna falla, el botón *Merge* queda
+   bloqueado; corrige y vuelve a subir a la misma rama (la PR se actualiza).
+6. Responde a los comentarios de revisión: todas las conversaciones deben
+   quedar **resueltas** antes de fusionar.
+7. El mantenedor fusiona la PR en `develop`. Las versiones se publican con
+   una PR `develop` → `main` (que además exige estar al día con `main`),
+   seguida de la etiqueta `vX.Y.Z` y la release en GitHub.
+
+Reglas configuradas (Settings → Branches):
+
+| Regla | `main` | `develop` |
+|---|---|---|
+| Cambios solo mediante Pull Request | sí | sí |
+| Comprobaciones obligatorias: *Pruebas* y *Empaquetar y verificar* | sí | sí |
+| La rama de la PR debe estar al día con la base antes de fusionar | sí | no |
+| Conversaciones de revisión resueltas | sí | sí |
+| Aprobaciones requeridas | 0 (el mantenedor revisa y fusiona) | 0 |
+| *Force push* y borrado | bloqueados | bloqueados |
+| El administrador puede saltarse las reglas en una emergencia | sí | sí |
+
+`.github/CODEOWNERS` asigna automáticamente al mantenedor como revisor de
+cada PR.
+
 ## Reglas técnicas
 
 - No introduzcas secretos, `.env` reales, claves, capturas personales ni
