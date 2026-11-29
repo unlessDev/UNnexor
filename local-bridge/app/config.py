@@ -40,6 +40,9 @@ class Config:
     auth_required: bool = True
     token: str = ""
     allowed_origins: List[str] = field(default_factory=lambda: ["chrome-extension://*"])
+    # Extensiones emparejadas con el código de 6 dígitos (user_settings.json).
+    # Se suman a ``allowed_origins``: emparejar basta para quedar autorizado.
+    paired_origins: List[str] = field(default_factory=list)
     max_text_length: int = 32_000
     rate_limit_per_minute: int = 30
 

@@ -154,17 +154,16 @@ Idéntico a Chrome con `brave://extensions`.
 
 ### Conectar la extensión con el puente
 
-1. Clic derecho en el icono de UNnexor → **Opciones** (o detalles → opciones).
-2. Pega el token: la primera línea `BRIDGE_TOKEN=...` de
-   `local-bridge\.env`.
-3. Pulsa **Guardar** y luego **Probar conexión**: debe aparecer
-   `Conectado (200). Ollama <versión> · modelo: llama3`.
-4. (Opcional, recomendado) Pega el ID copiado en el paso 5 en
-   `ALLOWED_ORIGINS` del `.env`:
-   ```
-   ALLOWED_ORIGINS=chrome-extension://TU_ID_AQUI
-   ```
-   y reinicia el puente (`stop.ps1` + `start.ps1`).
+1. En UNnexor: menú ☰ → **Extensión y soporte → Emparejar la
+   extensión**. Aparece un código de 6 dígitos.
+2. Clic derecho en el icono de UNnexor del navegador → **Opciones** e
+   introduce ese código. La extensión recibe el token y UNnexor registra y
+   autoriza automáticamente el ID de la extensión.
+3. **Probar conexión** debe mostrar `Conectado (200)`.
+
+No hay que copiar el token ni el ID de la extensión ni editar el `.env`. (La
+conexión manual pegando el token sigue disponible en Opciones → «Conexión
+manual avanzada».)
 
 ## 5. Uso
 

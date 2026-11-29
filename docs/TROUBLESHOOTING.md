@@ -24,8 +24,11 @@
 **Toast: "Origen no autorizado" (HTTP 403)**
 
 * Alguien (¿una página web?) intentó usar el puente sin ser la extensión, o
-  tu `ALLOWED_ORIGINS` no incluye `chrome-extension://<TU_ID>`. Copia el ID
-  desde las opciones de la extensión y ponlo en el `.env`.
+  la extensión nunca se emparejó y el `.env` tiene un `ALLOWED_ORIGINS`
+  restringido a otro ID. Solución: vuelve a **emparejar** con el código de 6
+  dígitos (menú ☰ → Extensión y soporte → Emparejar la extensión); UNnexor
+  registra el ID de la extensión automáticamente. No hace falta editar el
+  `.env`.
 
 ## Instalador, SmartScreen y desinstalación
 
@@ -297,7 +300,7 @@ resalta con Pygments, sin motor web ni JavaScript (ADR-0006).
 | Código | Significado | Qué hacer |
 |---|---|---|
 | 401 | Token ausente/inválido | Copiar `BRIDGE_TOKEN` a las opciones. |
-| 403 | Origen no autorizado | Revisar `ALLOWED_ORIGINS`. |
+| 403 | Origen no autorizado | Volver a emparejar la extensión (registra su ID automáticamente). |
 | 413 | Texto demasiado extenso | Reducir la selección o subir `MAX_TEXT_LENGTH`. |
 | 422 | JSON inválido / texto vacío | Reintenta la selección. |
 | 429 | Límite de tasa | Espera unos segundos (`Retry-After`). |

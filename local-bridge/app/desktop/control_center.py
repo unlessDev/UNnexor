@@ -84,6 +84,18 @@ class HomePage(QWidget):
             status_layout.addWidget(widget)
         layout.addWidget(status_card)
 
+        layout.addWidget(section("Instrucciones del asistente"))
+        prompt_card = card()
+        prompt_layout = QHBoxLayout(prompt_card)
+        prompt_layout.setContentsMargins(16, 12, 16, 12)
+        self.prompt_preview = wrap_label("", "muted")
+        prompt_layout.addWidget(self.prompt_preview, 1)
+        edit_prompt = QPushButton("Editar instrucciones")
+        edit_prompt.setProperty("kind", "primary")
+        edit_prompt.clicked.connect(lambda: window.open_prompt_editor())
+        prompt_layout.addWidget(edit_prompt)
+        layout.addWidget(prompt_card)
+
         layout.addWidget(section("Cómo se usa"))
         guide = card()
         guide_layout = QVBoxLayout(guide)
@@ -183,6 +195,13 @@ class HomePage(QWidget):
             )
         self.connection.setText(text)
 
+    def set_prompt(self, text: str) -> None:
+        lines = " ".join((text or "").split())
+        preview = lines if len(lines) <= 260 else lines[:259] + "…"
+        self.prompt_preview.setText(
+            f"«{preview}»" if preview else "Sin instrucciones personalizadas."
+        )
+
     def set_model(self, label: str) -> None:
         self.model.setText(f"<b>Modelo activo:</b> {label or 'ninguno'}")
 
@@ -261,6 +280,7 @@ class ControlCenter(QMainWindow):
             self.bridge.connection_state(), self.bridge.connection_detail()
         )
         self.home.set_model(self.bridge.active_model_label())
+        self.home.set_prompt(self.bridge.system_prompt())
 
     def _on_model_selected(self, name: str) -> None:
         self.bridge.apply_model(name)

@@ -44,6 +44,7 @@ from .settings_store import (
     LIVE_KEYS,
     SettingsStore,
     SettingsValidationError,
+    is_extension_origin,
     restart_required_for,
 )
 
@@ -110,7 +111,7 @@ def create_app(
 ) -> FastAPI:
     guard = RequestGuard(
         token=cfg.token,
-        allowed_origins=cfg.allowed_origins,
+        allowed_origins=[*cfg.allowed_origins, *cfg.paired_origins],
         auth_required=cfg.auth_required,
     )
     limiter = RateLimiter(cfg.rate_limit_per_minute)
@@ -513,7 +514,32 @@ def create_app(
                 detail="Código inválido o caducado. Pide uno nuevo en el panel.",
             )
         log.info("Emparejamiento confirmado (código de un solo uso).")
-        return {"paired": True, "token": token}
+        origin = (request.headers.get("origin") or "").strip()
+        registered = _register_paired_origin(origin)
+        return {"paired": True, "token": token, "origin_registered": registered}
+
+    def _register_paired_origin(origin: str) -> bool:
+        """Autoriza y recuerda la extensión que acaba de emparejarse.
+
+        Así nadie tiene que copiar el ID de la extensión en ALLOWED_ORIGINS:
+        el origen real llega en la cabecera ``Origin`` de esta petición.
+        """
+        if not is_extension_origin(origin):
+            return False
+        origin = origin.rstrip("/")
+        guard.add_origin(origin)
+        known = list(cfg.paired_origins)
+        if origin in known:
+            return True
+        known.append(origin)
+        cfg.paired_origins = known
+        if settings_store is not None:
+            try:
+                settings_store.update({"paired_origins": known})
+            except Exception as exc:  # el emparejamiento ya funcionó en memoria
+                log.warning("No se pudo guardar la extensión emparejada: %s", exc)
+        log.info("Extensión emparejada y autorizada: %s", origin)
+        return True
 
     @app.post("/api/image")
     def receive_image(request: Request, payload: ImageIn) -> JSONResponse:

@@ -547,6 +547,21 @@ class BridgeWindow(QMainWindow):
             error=snapshot.phase != COMPLETED,
         )
 
+    def open_prompt_editor(self, _checked: bool = False) -> None:
+        """Editar las instrucciones del asistente sin tocar archivos."""
+        from .prompt_dialog import PromptDialog
+
+        dialog = PromptDialog(
+            self._cfg.ollama_system_prompt,
+            self.apply_settings,
+            parent=self._control_center or self,
+        )
+        if dialog.exec() and self._control_center is not None:
+            self._control_center.refresh()
+
+    def system_prompt(self) -> str:
+        return self._cfg.ollama_system_prompt
+
     def open_control_center(self, page: str = "home") -> None:
         """Abre (o trae al frente) el centro de control en la página pedida."""
         if self._control_center is None:
@@ -682,6 +697,7 @@ class BridgeWindow(QMainWindow):
 
         menu.addSection("Modelos y configuración")
         add(menu, "sparkles", "Recomendar configuración…", self.open_recommendations)
+        add(menu, "user", "Instrucciones del asistente…", self.open_prompt_editor)
         add(
             menu,
             "models",

@@ -895,8 +895,12 @@ class SettingsDialog(QDialog):
         prompt.setPlainText(self._cfg.ollama_system_prompt)
         prompt.setMinimumHeight(120)
         prompt.setStyleSheet("font-family: Consolas, monospace; font-size: 11px;")
+        prompt.setToolTip(
+            "Cómo quieres que responda el asistente (rol, tono, formato). "
+            "También: menú ☰ → Instrucciones del asistente."
+        )
         self._widgets["ollama_system_prompt"] = prompt
-        form.addRow("Prompt de sistema", prompt)
+        form.addRow("Instrucciones del asistente", prompt)
         return tab
 
     def _tab_ventana(self) -> QWidget:

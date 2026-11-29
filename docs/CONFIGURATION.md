@@ -41,7 +41,7 @@ del usuario y vuelve a los valores del `.env`.
 | `BRIDGE_PORT` | `5000` | Puerto del endpoint de la extensión. |
 | `BRIDGE_TOKEN` | *(auto)* | Token compartido con la extensión. Generado en la primera ejecución si está vacío. **No lo subas a repositorios.** |
 | `AUTH_REQUIRED` | `1` | Exigir token en `/api/*`. `/health` nunca lo requiere. |
-| `ALLOWED_ORIGINS` | `chrome-extension://*` | Lista separada por comas de orígenes autorizados; `*` actúa como comodín. Recomendado: fijar tu ID exacto: `chrome-extension://abcdefghijklmnop`. |
+| `ALLOWED_ORIGINS` | `chrome-extension://*` | Lista separada por comas de orígenes autorizados; `*` actúa como comodín. **No hace falta tocarlo**: al emparejar con el código de 6 dígitos, UNnexor registra el ID real de la extensión (`paired_origins` en `user_settings.json`) y lo autoriza al instante. El token es obligatorio en cualquier caso. |
 | `MAX_TEXT_LENGTH` | `32000` | Tamaño máximo del texto seleccionado (caracteres; se responde 413 si excede). |
 | `RATE_LIMIT_PER_MINUTE` | `30` | Peticiones por minuto por cliente (429 + `Retry-After`). |
 
@@ -51,7 +51,7 @@ del usuario y vuelve a los valores del `.env`.
 |---|---|---|
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Dirección de la API local de Ollama. |
 | `OLLAMA_MODEL` | `llama3` | Modelo a usar. **Cámbialo aquí, no en el código.** Ejemplos: `llama3`, `llama3.1`, `mistral`, `qwen2.5-coder`, `CyberCrew/notmythos-8b` (8B, 128K contexto, poco propenso a rechazar consultas académicas legítimas). |
-| `OLLAMA_SYSTEM_PROMPT` | *(rol de tutor académico)* | Prompt de sistema **multilínea** enviado en cada conversación: rol de **tutor académico universitario** de la Licenciatura en Ciberdefensa (FADENA-UNDEF) que exige respuestas de examen fundamentadas (definición técnica, fundamentos, mecánica operativa, defensa, enfoque estratégico y «Puntos clave que aseguran el 10»). Declara que todas las consultas son académicas y legítimas para evitar rechazos por seguridad. Se edita como valor multilínea entre comillas dobles en el `.env`. |
+| `OLLAMA_SYSTEM_PROMPT` | *(instrucciones generales de UNnexor)* | **Se edita en la aplicación: menú ☰ → Instrucciones del asistente** (con plantillas; se aplica en caliente y tiene prioridad sobre el `.env`). Opcionalmente puede fijarse aquí como valor multilínea entre comillas dobles. |
 | `OLLAMA_TEMPERATURE` | `0.7` | 0.0–2.0. Déjalo vacío para usar el valor por defecto del modelo. Con NotMythos se recomienda `0.35` (salida técnica estable). |
 | `OLLAMA_EXTRA_OPTIONS` | *(vacío)* | Parámetros extra del `/api/chat` de Ollama en JSON: `{"top_p":0.9,"top_k":40,"repeat_penalty":1.15,"num_ctx":8192,"num_predict":4096}` (top_* y repeat_penalty de la ficha de NotMythos; `num_predict` ampliado para respuestas largas de examen). |
 | `OLLAMA_KEEP_ALIVE` | `5m` | Cuánto tiempo Ollama mantiene el modelo cargado (`5m`, `1h`, `-1`...). |
