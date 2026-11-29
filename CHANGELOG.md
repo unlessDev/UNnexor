@@ -39,6 +39,19 @@ publicar** y sin firma Authenticode.
   (descarga real y progreso) y `scripts/ui_snapshots.py` (capturas de las
   ventanas con datos reales).
 
+### Configuración sin editar archivos
+- **Emparejar autoriza la extensión automáticamente**: al confirmar el
+  código de 6 dígitos, el puente registra el origen real
+  (`chrome-extension://<id>`) en `paired_origins` y lo autoriza al
+  instante. Ya no hay que copiar el token ni el ID de la extensión al
+  `.env` (un `ALLOWED_ORIGINS` con un ID equivocado deja de bloquear).
+- **Instrucciones del asistente** (prompt de sistema) editables desde la
+  aplicación: menú ☰ y Centro de control, con plantillas, restaurar y
+  aplicación en caliente; tienen prioridad sobre el `.env`.
+- **Privacidad**: el `.env.example` empaquetado en el ejecutable incluía un
+  prompt personal; ahora es una plantilla neutral que explica que no hace
+  falta editarla.
+
 ### Correcciones
 - **Consultar se comportaba como Enviar directamente**: el service worker
   de la extensión no reenviaba la pregunta al puente. Ahora envía

@@ -110,7 +110,14 @@ Detalle completo en `CHANGELOG.md` [2.1.0]. Resumen:
 | Copiloto | ✕ en el panel flotante (detiene la escucha), transcripción legible, respuestas en primera persona | `copilot/overlay.py`, `copilot/window.py`, `copilot/prompts.py` | Pruebas Qt; no se probó con audio real en esta sesión |
 | Distribución | EXE 2.1.0, instalador 86,1 MB, extensión, SBOM; `verify_artifacts` 4/4 | `release/` | Smoke, GUI offscreen, instalación/actualización/purga/desinstalación en temporales |
 
-Pruebas: **527 aprobadas, 1 omitida**; ruff, black y mypy limpios.
+Ajuste posterior (2026-11-29): el emparejamiento registra el ID de la
+extensión automáticamente (`paired_origins`), las instrucciones del
+asistente se editan en la app (`app/desktop/prompt_dialog.py`) y el
+`.env.example` distribuido ya no contiene el prompt personal del
+propietario. UNnexor 2.1.0 quedó instalado en este equipo
+(`%LOCALAPPDATA%\Programs\UNnexor`, acceso en el escritorio).
+
+Pruebas: **532 aprobadas, 1 omitida**; ruff, black y mypy limpios.
 
 ## 7. Pendiente
 
