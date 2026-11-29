@@ -23,7 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from . import __version__
+from . import APP_ID, __version__
 from .config import Config
 from .hardware import detect as detect_hardware
 from .hardware import gpu_acceleration_active
@@ -44,10 +44,11 @@ from .settings_store import (
     LIVE_KEYS,
     SettingsStore,
     SettingsValidationError,
+    is_extension_origin,
     restart_required_for,
 )
 
-log = logging.getLogger("extdator.server")
+log = logging.getLogger("unnexor.server")
 
 # Límite de la imagen base64 en el JSON (≈12 MB codificados → ~9 MB reales).
 MAX_IMAGE_B64_LENGTH = 12_000_000
@@ -68,6 +69,9 @@ class SelectionIn(BaseModel):
     token: Optional[str] = None
     # Opción "Consultar" de la extensión: pregunta sobre el texto.
     question: str = Field(default="", max_length=MAX_QUESTION_LENGTH)
+    # Modalidad explícita: "direct" (Enviar directamente) o "ask"
+    # (Consultar). Vacío = deducida de ``question`` (clientes anteriores).
+    mode: str = Field(default="", pattern=r"^(|direct|ask)$")
 
 
 class ConfigIn(BaseModel):
@@ -107,7 +111,7 @@ def create_app(
 ) -> FastAPI:
     guard = RequestGuard(
         token=cfg.token,
-        allowed_origins=cfg.allowed_origins,
+        allowed_origins=[*cfg.allowed_origins, *cfg.paired_origins],
         auth_required=cfg.auth_required,
     )
     limiter = RateLimiter(cfg.rate_limit_per_minute)
@@ -160,7 +164,7 @@ def create_app(
         reachable, detail = ollama.is_reachable()
         return {
             "status": "ok",
-            "app": "extdator-bridge",
+            "app": APP_ID,
             "version": __version__,
             "ollama": {"reachable": reachable, "detail": detail},
             "model": state.model_name(),
@@ -193,6 +197,16 @@ def create_app(
             )
 
         question = payload.question.strip()
+        if payload.mode == "ask" and not question:
+            raise HTTPException(
+                status_code=422,
+                detail="La consulta está vacía: escribe una pregunta o instrucción.",
+            )
+        if payload.mode == "direct" and question:
+            raise HTTPException(
+                status_code=422,
+                detail="Un envío directo no lleva pregunta; usa la modalidad Consultar.",
+            )
         event = SelectionRequest(
             text=text,
             source_url=payload.source_url[:2048],
@@ -227,6 +241,7 @@ def create_app(
                 # La extensión comprueba este campo: un puente antiguo
                 # ignoraría la pregunta en silencio.
                 "question_received": bool(question),
+                "mode": event.mode,
                 "message": (
                     "Consulta en cola. El modelo la procesará en breve."
                     if question
@@ -241,7 +256,7 @@ def create_app(
         _require_auth(request)
         reachable, detail = ollama.is_reachable()
         return {
-            "app": "extdator-bridge",
+            "app": APP_ID,
             "version": __version__,
             "model": state.model_name(),
             "ollama": {"reachable": reachable, "detail": detail},
@@ -499,7 +514,32 @@ def create_app(
                 detail="Código inválido o caducado. Pide uno nuevo en el panel.",
             )
         log.info("Emparejamiento confirmado (código de un solo uso).")
-        return {"paired": True, "token": token}
+        origin = (request.headers.get("origin") or "").strip()
+        registered = _register_paired_origin(origin)
+        return {"paired": True, "token": token, "origin_registered": registered}
+
+    def _register_paired_origin(origin: str) -> bool:
+        """Autoriza y recuerda la extensión que acaba de emparejarse.
+
+        Así nadie tiene que copiar el ID de la extensión en ALLOWED_ORIGINS:
+        el origen real llega en la cabecera ``Origin`` de esta petición.
+        """
+        if not is_extension_origin(origin):
+            return False
+        origin = origin.rstrip("/")
+        guard.add_origin(origin)
+        known = list(cfg.paired_origins)
+        if origin in known:
+            return True
+        known.append(origin)
+        cfg.paired_origins = known
+        if settings_store is not None:
+            try:
+                settings_store.update({"paired_origins": known})
+            except Exception as exc:  # el emparejamiento ya funcionó en memoria
+                log.warning("No se pudo guardar la extensión emparejada: %s", exc)
+        log.info("Extensión emparejada y autorizada: %s", origin)
+        return True
 
     @app.post("/api/image")
     def receive_image(request: Request, payload: ImageIn) -> JSONResponse:

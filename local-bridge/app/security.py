@@ -55,6 +55,13 @@ class RequestGuard:
             if pattern.strip()
         ]
 
+    def add_origin(self, origin: str) -> bool:
+        """Autoriza un origen nuevo en caliente (extensión recién emparejada)."""
+        if not origin.strip() or self.origin_ok(origin)[0]:
+            return False
+        self._origin_regexes.append(compile_origin_regex(origin))
+        return True
+
     def token_ok(
         self, header_token: Optional[str], body_token: Optional[str]
     ) -> Tuple[bool, str]:

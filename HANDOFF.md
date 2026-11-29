@@ -1,6 +1,6 @@
 # HANDOFF — estado técnico y próximos pasos
 
-Última actualización: 2026-11-27. Documento para retomar el trabajo sin
+Última actualización: 2026-11-28. Documento para retomar el trabajo sin
 contexto previo. Complementa `CHANGELOG.md`, `ARCHITECTURE.md`,
 `docs/COPILOT_STATUS.md` y `docs/BRANDING.md`.
 
@@ -25,8 +25,8 @@ modelos locales en Ollama. Monolito modular con límites Clean/Hexagonal
   **Nunca tocar `main`** ni reescribir historia; publicar una versión
   requiere autorización expresa.
 - Si `gh pr create/merge` falla con errores GraphQL, usar la API REST:
-  `gh api -X POST repos/unlessDev/Extdator/pulls …` /
-  `gh api -X PUT repos/unlessDev/Extdator/pulls/<n>/merge`.
+  `gh api -X POST repos/unlessDev/UNnexor/pulls …` /
+  `gh api -X PUT repos/unlessDev/UNnexor/pulls/<n>/merge`.
 - Puertas de calidad (desde `local-bridge/`): `python -m black --check .
   ../deployment ../scripts`, `python -m ruff check . ../deployment
   ../scripts`, `python -m mypy`, `python -m pytest -q`. **Comprobar el
@@ -75,33 +75,69 @@ tareas; escucha temporizada de 45 s con audio TTS real → transcripción →
 respuesta local (`scripts/listen_window_e2e.py`); recomendaciones sobre el
 equipo real (Ryzen 5 2600X, 16 GB, RX 590 8 GB).
 
-## 5. Artefactos generados (2026-11-27, sin firma)
+## 5. Versión 2.0.0 publicada (2026-11-27)
 
-| Artefacto | Resultado |
-|---|---|
-| `release/windows/UNnexor/UNnexor.exe` (+ ZIP 121,6 MB) | Self-check OK (incluye componentes del copiloto); prueba real: ventana con la X, 📌 con `WS_EX_TOPMOST` real, cierre con código 0, puerto libre, Ollama del usuario intacto |
-| `release/installer/UNnexor-1.2.0-win64-setup.exe` (84,8 MB) | Instalación, self-check, conservación de datos, purga y desinstalación OK. **Actualización desde Extdator 1.2.0 probada**: misma carpeta, retira `Extdator.exe` y el grupo antiguo del menú Inicio, una sola entrada de desinstalación |
-| `release/browser-extension/{chrome,edge}.zip` | Regenerado con la X (antes era el paquete del 19/11 llamado Extdator) |
-| `release/sbom/unnexor-1.2.0.cdx.json` | Regenerado; `verify_artifacts.py`: 4/4 OK |
+- Repositorio público **`unlessDev/UNnexor`** (renombrado por el propietario),
+  licencia **Apache-2.0** (`LICENSE`, `NOTICE`, ADR-0004 aceptado).
+- `develop` → `main` (PR #23, CI completa en verde), etiqueta `v2.0.0` y
+  [GitHub Release](https://github.com/unlessDev/UNnexor/releases/tag/v2.0.0)
+  con instalador, portable, extensiones, SBOM y `SHA256SUMS.txt`.
+- Enlace estable de descarga (verificado, mismo SHA-256):
+  `https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-Setup-Windows-x64.exe`.
+  En cada release futura hay que subir también el instalador con ese nombre.
+- Validado con el `.exe` real: con Ollama cerrado, UNnexor lanzó
+  `ollama serve` como proceso hijo y al cerrar lo detuvo (código de salida 0).
+  Actualización desde Extdator 1.2.0 probada. El usuario probó a mano el menú
+  de la X en el navegador.
+- Modelos configurados para el equipo del propietario (RX 590 8 GB):
+  panel y copiloto `qwen3:8b` sin razonamiento; visión y desafíos
+  `qwen2.5vl:7b`; temperaturas por tarea.
+- Interfaz: iconos vectoriales propios, menú ☰ por secciones, icono en el
+  área de notificación como centro de ventanas.
 
-La página de opciones de la extensión tiene cabecera animada con la X y
-«UNnexor · AI BRIDGE · by UnlessDev» (PR #21).
+## 6. Versión 2.1.0 — rama `feature/ux-overhaul` (2026-11-28, sin publicar)
 
-## 6. Pendiente / no verificado
+Detalle completo en `CHANGELOG.md` [2.1.0]. Resumen:
 
-1. Fusionar el PR #21 cuando la CI esté verde.
-2. Prueba manual en el navegador: recargar la extensión en
-   `chrome://extensions` (o cargar `release/browser-extension/chrome`),
-   recargar las pestañas y probar el menú de la X y *Consultar…*.
-3. Arranque automático de Ollama **cuando no está abierto** (solo con
-   simulación; en este equipo Ollama ya estaba abierto y no se cerró).
-4. Pulsar físicamente los atajos de escucha con la aplicación real.
-5. Velocidad del copiloto: el router eligió `deepseek-r1:8b` (~70 s por
-   respuesta); aplicar «Recomendar configuración».
-6. Ollama 0.40.17 instalado; disponible 0.40.18 (la app solo avisa).
-7. Decisiones del propietario: licencia, renombrar el repositorio, número de
-   versión (sigue en 1.2.0), firma Authenticode, publicación en tiendas,
-   publicar una release (`develop` → `main`).
-8. Programa 1 aún abierto: auditoría de seguridad final, prueba en un equipo
-   limpio, CUDA/NVIDIA y claves reales de OpenAI/Deepgram/Anthropic (ver
-   `docs/COPILOT_STATUS.md`).
+| Área | Qué se hizo | Dónde | Verificación |
+|---|---|---|---|
+| Identidad y datos | `%LOCALAPPDATA%\UNnexor`; migración copia-verifica desde `Extdator` (sin borrar), QSettings y keyring; identificadores internos `unnexor-*` con compatibilidad | `app/paths.py`, `app/migration.py`, `providers/manager.py` | Unitarias; migración real en este equipo (22 archivos, 605 MB, SHA-256 idénticos, origen intacto); instalador: actualización simulada OK |
+| Consultar | Causa raíz: `background.js` no reenviaba `question`. Ahora `question` + `mode`, validación 422, `question_received` exigido | `browser-extension/background.js`, `server.py`, `queue_manager.py` | `scripts/selection_e2e.py` con Ollama real: 6/6 (informativa, técnica, orden, contexto, seguimiento, directo) |
+| Progreso de descargas | Agregación por capas, fases, MB, velocidad, sin 100 % antes de verificar; gestor único | `app/ollama_pull.py`, `app/desktop/downloads.py` | Unitarias; `scripts/pull_progress_e2e.py` real (monótono, verificado, modelo borrado después) |
+| Ventanas | Centro de control; Modelos y Recomendar rediseñados; tamaños según pantalla | `control_center.py`, `dialogs.py`, `recommend_dialog.py`, `ui_kit.py` | `scripts/ui_snapshots.py` (capturas 2 tamaños con datos reales) + pruebas Qt |
+| Recomendar → Aplicar | Consentimiento, descarga automática, activación tras verificar, reintento de lo fallido | `recommend_dialog.py` | Pruebas con gestor simulado; sin descarga real de un modelo grande |
+| Respuestas | Fórmulas (ziamath) y código (Pygments) nativos | `app/desktop/rich_text.py`, ADR-0006 | Pruebas + capturas + `--check` del EXE |
+| Copiloto | ✕ en el panel flotante (detiene la escucha), transcripción legible, respuestas en primera persona | `copilot/overlay.py`, `copilot/window.py`, `copilot/prompts.py` | Pruebas Qt; no se probó con audio real en esta sesión |
+| Distribución | EXE 2.1.0, instalador 86,1 MB, extensión, SBOM; `verify_artifacts` 4/4 | `release/` | Smoke, GUI offscreen, instalación/actualización/purga/desinstalación en temporales |
+
+Ajuste posterior (2026-11-29): el emparejamiento registra el ID de la
+extensión automáticamente (`paired_origins`), las instrucciones del
+asistente se editan en la app (`app/desktop/prompt_dialog.py`) y el
+`.env.example` distribuido ya no contiene el prompt personal del
+propietario. UNnexor 2.1.0 quedó instalado en este equipo
+(`%LOCALAPPDATA%\Programs\UNnexor`, acceso en el escritorio).
+
+Pruebas: **532 aprobadas, 1 omitida**; ruff, black y mypy limpios.
+
+## 7. Pendiente
+
+1. Revisar y fusionar el PR de `feature/ux-overhaul` → `develop`; publicar
+   2.1.0 (`develop` → `main`, etiqueta, release con el instalador también
+   como `UNnexor-Setup-Windows-x64.exe`) solo con autorización.
+2. Prueba manual en el navegador con la extensión 2.1.0 recargada: menú de
+   la X → *Consultar…* (la versión instalada de la extensión debe
+   actualizarse: la 2.0.0 no envía la pregunta).
+3. Prueba manual del copiloto con audio real (cerrar el panel durante una
+   escucha) y de «Recomendar configuración → Aplicar» con una descarga real
+   de un modelo grande.
+4. Prueba en un **equipo limpio** (no realizada: todo se validó en el equipo
+   de desarrollo con directorios temporales).
+5. Versiones para **macOS y Linux** (captura WASAPI, atajos y «siempre
+   visible» son solo de Windows).
+6. Firma Authenticode del instalador (evita el aviso de SmartScreen).
+7. Publicación en Chrome Web Store / Edge Add-ons (cuentas de desarrollador y
+   URL pública de la política de privacidad).
+8. Programa 1 aún abierto: auditoría de seguridad final, NVIDIA/CUDA y
+   claves reales de OpenAI/Deepgram/Anthropic.
+9. La carpeta `%LOCALAPPDATA%\Extdator` de este equipo se conserva (ya
+   migrada); puede borrarse cuando el propietario lo decida.
