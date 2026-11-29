@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional
 from . import paths
 from .config import Config
 
-log = logging.getLogger("extdator.settings")
+log = logging.getLogger("unnexor.settings")
 
 SETTINGS_FILE = paths.settings_file()
 
@@ -55,6 +55,10 @@ ALLOWED_KEYS: Dict[str, Dict[str, Any]] = {
         "choices": ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"),
     },
     "log_privacy": {"type": bool, "restart": False},
+    # Orígenes de las extensiones emparejadas (chrome-extension://<id>). Los
+    # registra el propio puente al confirmar el código de 6 dígitos: el
+    # usuario nunca copia el ID de la extensión a mano.
+    "paired_origins": {"type": list, "restart": False},
 }
 
 # Claves que el worker/generador puede aplicar en caliente (POST /api/config).
@@ -158,6 +162,18 @@ class SettingsStore:
 
 
 # --------------------------------------------------------------------- #
+EXTENSION_SCHEMES = ("chrome-extension://", "extension://")
+
+
+def is_extension_origin(origin: str) -> bool:
+    """Origen concreto de una extensión Chromium/Edge (sin comodines)."""
+    value = (origin or "").strip().lower()
+    if "*" in value or not value.startswith(EXTENSION_SCHEMES):
+        return False
+    ident = value.split("://", 1)[1].rstrip("/")
+    return bool(ident) and ident.isalnum() and len(ident) <= 64
+
+
 def _validate_key(key: str, value: Any) -> None:
     spec = ALLOWED_KEYS.get(key)
     if spec is None:
@@ -173,6 +189,13 @@ def _validate_key(key: str, value: Any) -> None:
     elif expected is int:
         if isinstance(value, bool) or not isinstance(value, int):
             raise SettingsValidationError(f"'{key}' debe ser un entero.")
+    elif expected is list:
+        if not isinstance(value, list) or not all(
+            isinstance(item, str) and is_extension_origin(item) for item in value
+        ):
+            raise SettingsValidationError(
+                f"'{key}' debe ser una lista de orígenes de extensión."
+            )
     elif expected is dict:
         if not isinstance(value, dict):
             raise SettingsValidationError(f"'{key}' debe ser un objeto JSON.")

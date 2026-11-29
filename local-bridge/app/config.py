@@ -40,6 +40,9 @@ class Config:
     auth_required: bool = True
     token: str = ""
     allowed_origins: List[str] = field(default_factory=lambda: ["chrome-extension://*"])
+    # Extensiones emparejadas con el código de 6 dígitos (user_settings.json).
+    # Se suman a ``allowed_origins``: emparejar basta para quedar autorizado.
+    paired_origins: List[str] = field(default_factory=list)
     max_text_length: int = 32_000
     rate_limit_per_minute: int = 30
 
@@ -48,7 +51,9 @@ class Config:
     ollama_model: str = "llama3"
     ollama_system_prompt: str = (
         "Eres un asistente personal útil y conciso. Responde en el idioma "
-        "del texto del usuario. Usa Markdown cuando ayude a leer la respuesta."
+        "del usuario, salvo que te pida explícitamente otro idioma. Usa Markdown "
+        "cuando ayude a leer la respuesta y escribe las fórmulas en LaTeX "
+        "entre $…$ (en línea) o $$…$$ (en bloque)."
     )
     ollama_temperature: Optional[float] = 0.7
     ollama_keep_alive: str = "5m"
