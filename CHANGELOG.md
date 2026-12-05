@@ -6,6 +6,10 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-05
+
+Incluye también los cambios de 2.1.2, que no se publicó por separado.
+
 ### Correcciones
 - **Modelos de IA muestra toda la biblioteca de Ollama**: antes solo
   llegaban 60 variantes (las más nuevas y descargadas) de las ~390
@@ -27,7 +31,7 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 ## [2.1.2] - 2026-12-05
 
 Versión de mantenimiento sobre 2.1.1: legibilidad del copiloto y textos en
-español.
+español. No se publicó por separado: se distribuye dentro de 2.1.3.
 
 ### Correcciones
 - **Perfiles y documentos**: el campo «Experiencia» se veía aplastado en una

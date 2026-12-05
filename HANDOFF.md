@@ -124,11 +124,12 @@ asistente se editan en la app (`app/desktop/prompt_dialog.py`) y el
 propietario. UNnexor 2.1.0 quedó instalado en este equipo
 (`%LOCALAPPDATA%\Programs\UNnexor`, acceso en el escritorio).
 
-Pruebas: **534 aprobadas, 1 omitida**; ruff, black y mypy limpios.
+Pruebas: **540 aprobadas, 1 omitida**; ruff, black y mypy limpios.
 
 ## 7. Pendiente
 
-1. (Hecho) 2.1.0, 2.1.1 y 2.1.2 publicadas con autorización del propietario.
+1. (Hecho) 2.1.0, 2.1.1 y 2.1.3 publicadas con autorización del propietario
+   (la 2.1.2 no se publicó por separado: sus cambios van en la 2.1.3).
    `main` y `develop` están protegidas (ver CONTRIBUTING.md): todo cambio
    entra por PR con la CI en verde; el administrador puede saltarse las
    reglas solo en emergencias.
