@@ -139,6 +139,9 @@ _CATALOG_RAW: List[Dict[str, Any]] = [
 PULL_SIZE_UNCERTAINTY = "El tamaño real de descarga puede variar según el tag y las actualizaciones del registry."
 
 
+# Destacados de la biblioteca en línea (nuevos y más descargados). La ventana
+# «Modelos de IA» recibe la biblioteca completa y muestra el resto al buscar;
+# las recomendaciones automáticas solo eligen entre los destacados.
 MAX_ONLINE_ENTRIES = 60
 
 
@@ -152,12 +155,17 @@ def _pulls_value(text: str) -> float:
         return 0.0
 
 
-def recommended_catalog(include_online: bool = True) -> List[Dict[str, Any]]:
+def recommended_catalog(
+    include_online: bool = True, limit: Optional[int] = MAX_ONLINE_ENTRIES
+) -> List[Dict[str, Any]]:
     """Catálogo curado + modelos de la biblioteca de Ollama (caché local).
 
     Los curados llevan tamaños verificados; los de la biblioteca en línea
     llevan tamaños ESTIMADOS (``estimated=True``) y se marcan ``new`` si no
     estaban en la consulta anterior. Sin duplicados: gana el curado.
+
+    ``limit`` acota los modelos de la biblioteca (``None`` = todos). Los
+    ``MAX_ONLINE_ENTRIES`` primeros llevan ``featured=True``.
     """
     entries: List[Dict[str, Any]] = []
     for item in _CATALOG_RAW:
@@ -178,7 +186,9 @@ def recommended_catalog(include_online: bool = True) -> List[Dict[str, Any]]:
         if e["name"].lower() not in curated
     ]
     online.sort(key=lambda e: (not e["new"], -_pulls_value(e.get("pulls", ""))))
-    return entries + online[:MAX_ONLINE_ENTRIES]
+    for index, entry in enumerate(online):
+        entry["featured"] = index < MAX_ONLINE_ENTRIES
+    return entries + (online if limit is None else online[:limit])
 
 
 def catalog_entry(name: str) -> Optional[Dict[str, Any]]:
