@@ -14,12 +14,20 @@ from __future__ import annotations
 
 from typing import Any
 
-from PySide6.QtCore import QSettings
+from PySide6.QtCore import QObject, QSettings, Signal
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
 from . import icons
 
 FIRST_RUN_KEY = "tray/introduced"
+OLLAMA_NOTIFIED_KEY = "ollama/update_notified"
+
+
+class OllamaUpdateNotice(QObject):
+    """Lleva el aviso de versión nueva de Ollama al hilo de la interfaz
+    (la comprobación corre en segundo plano)."""
+
+    available = Signal(str, str)  # (instalada, última)
 
 
 class AppTray(QSystemTrayIcon):
@@ -66,6 +74,23 @@ class AppTray(QSystemTrayIcon):
         else:
             window.showNormal()
             window.raise_()
+
+    def notify_ollama_update(self, installed: str, latest: str) -> bool:
+        """Avisa una vez por cada versión nueva de Ollama. Devuelve si avisó."""
+        settings = QSettings("UNnexor", "Bridge")
+        if str(settings.value(OLLAMA_NOTIFIED_KEY, "")) == latest:
+            return False
+        settings.setValue(OLLAMA_NOTIFIED_KEY, latest)
+        if not self.supportsMessages():
+            return False
+        self.showMessage(
+            "Hay una versión nueva de Ollama",
+            f"Tienes Ollama {installed} y ya salió la {latest}. Descárgala desde "
+            "ollama.com/download (también desde ☰ → Modelos de IA).",
+            QSystemTrayIcon.MessageIcon.Information,
+            10000,
+        )
+        return True
 
     def introduce(self) -> None:
         """Aviso único: dónde encontrar UNnexor."""

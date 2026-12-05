@@ -6,10 +6,32 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [2.1.3] - 2026-12-05
+
+Incluye también los cambios de 2.1.2, que no se publicó por separado.
+
+### Correcciones
+- **Modelos de IA muestra toda la biblioteca de Ollama**: antes solo
+  llegaban 60 variantes (las más nuevas y descargadas) de las ~390
+  disponibles, así que modelos como `bonsai-2:9b` no aparecían ni al buscar.
+  Ahora se ven 60 destacados y el buscador encuentra cualquier modelo de
+  ollama.com/library. Las recomendaciones automáticas siguen eligiendo
+  entre los destacados.
+- **Descarga por nombre exacto**: si escribes un nombre que no está en la
+  lista (por ejemplo, un modelo de la comunidad `usuario/modelo`), aparece
+  la opción de descargarlo igualmente.
+- **Aviso de versión nueva de Ollama**: antes solo quedaba en el registro y
+  en una línea de texto pequeña. Ahora se muestra una notificación de
+  Windows (una vez por versión) y un recuadro con «Descargar Ollama» en
+  Modelos de IA. La versión se consulta aunque falle la lectura de la
+  biblioteca.
+- Modelos de IA ya no dice «Catálogo sin conexión» cuando muestra la copia
+  guardada de la consulta del día.
+
 ## [2.1.2] - 2026-12-05
 
 Versión de mantenimiento sobre 2.1.1: legibilidad del copiloto y textos en
-español.
+español. No se publicó por separado: se distribuye dentro de 2.1.3.
 
 ### Correcciones
 - **Perfiles y documentos**: el campo «Experiencia» se veía aplastado en una

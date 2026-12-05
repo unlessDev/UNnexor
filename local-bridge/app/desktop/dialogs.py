@@ -13,9 +13,11 @@ Estética: ``ui_kit.DIALOG_QSS`` (común a todas las ventanas).
 
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional
 
-from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -39,7 +41,9 @@ from PySide6.QtWidgets import (
 )
 
 from ..config import Config
+from ..model_evaluator import assess_model
 from ..ollama_client import OllamaClient
+from ..ollama_library import estimate_size_gb, size_to_params
 from ..ollama_pull import CANCELLED, COMPLETED, FAILED, PullSnapshot
 from ..settings_store import ALLOWED_KEYS
 from .downloads import KIND_OLLAMA, DownloadJob, DownloadManager
@@ -56,6 +60,13 @@ from .ui_kit import (
 from .workers import HardwareWorker
 
 TIER_ORDER = {"perfecto": 0, "regular": 1, "alto": 2, "imposible": 3}
+OLLAMA_DOWNLOAD_URL = "https://ollama.com/download"
+# Nombre válido para «ollama pull»: [usuario/]modelo[:etiqueta].
+MODEL_NAME_RE = re.compile(
+    r"^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)?(:[a-z0-9._-]+)?$"
+)
+# Resultados de búsqueda que se crean como máximo (la biblioteca tiene cientos).
+MAX_SEARCH_ROWS = 80
 ACTION_COLUMN_WIDTH = 200
 
 FILTERS = [
@@ -265,6 +276,8 @@ class ModelsPanel(QWidget):
         self._rows: Dict[str, ModelRow] = {}
         self._installed_data: List[dict] = []
         self._catalog_data: List[dict] = []
+        self._hw: Dict[str, Any] = {}
+        self._custom_name = ""
         self._downloads = downloads
         if self._downloads is None and ollama is not None:
             self._downloads = DownloadManager.instance(ollama)
@@ -332,6 +345,24 @@ class ModelsPanel(QWidget):
         content.addWidget(self._status)
         self._library = wrap_label("", "muted")
         content.addWidget(self._library)
+        # Aviso visible cuando hay una versión más nueva de Ollama.
+        self._update_box = card()
+        self._update_box.setStyleSheet(
+            "QFrame { border: 1px solid #f5b544; border-radius: 10px; }"
+        )
+        update_layout = QHBoxLayout(self._update_box)
+        update_layout.setContentsMargins(14, 10, 14, 10)
+        self._update_label = wrap_label("")
+        self._update_label.setStyleSheet("border: none; color: #f5d08a;")
+        update_layout.addWidget(self._update_label, 1)
+        update_button = QPushButton("Descargar Ollama")
+        update_button.setToolTip(OLLAMA_DOWNLOAD_URL)
+        update_button.clicked.connect(
+            lambda: QDesktopServices.openUrl(QUrl(OLLAMA_DOWNLOAD_URL))
+        )
+        update_layout.addWidget(update_button)
+        self._update_box.setVisible(False)
+        content.addWidget(self._update_box)
         rows = QWidget()
         self._vbox = QVBoxLayout(rows)
         self._vbox.setContentsMargins(0, 0, 0, 0)
@@ -369,8 +400,13 @@ class ModelsPanel(QWidget):
         self._installed_data = data.get("installed", [])
         self._catalog_data = data.get("catalog", [])
         hw = data.get("hardware", {})
+        self._hw = hw
         self._status.setText(self._hw_summary(hw))
-        self._library.setText(self._library_summary(data.get("library") or {}))
+        library = data.get("library") or {}
+        self._library.setText(self._library_summary(library))
+        update = library.get("version_state") == "update"
+        self._update_label.setText("⬆ " + library.get("version_message", ""))
+        self._update_box.setVisible(update)
         current = next(
             (e for e in self._installed_data if e["name"] == self._current), None
         )
@@ -385,13 +421,14 @@ class ModelsPanel(QWidget):
             text = f"Catálogo de ollama.com actualizado ({date}, {info.get('models')} modelos"
             text += f", {info['new']} nuevos)." if info.get("new") else ")."
         elif status == "cache":
-            text = f"Catálogo sin conexión: se muestra la copia del {date}."
+            # Copia guardada de la última consulta (se actualiza al iniciar
+            # UNnexor y con «Actualizar catálogo»).
+            text = f"Biblioteca de ollama.com: {info.get('models')} modelos (consulta del {date})."
         else:
             text = "Catálogo en línea no disponible: solo se muestran los recomendados."
-        message = info.get("version_message", "")
         if info.get("version_state") == "update":
-            message = "⬆ " + message
-        return f"{text} {message}".strip()
+            return text  # el aviso de actualización va en su propio recuadro
+        return f"{text} {info.get('version_message', '')}".strip()
 
     def _refresh_library(self) -> None:
         from .workers import CatalogRefreshWorker
@@ -482,14 +519,24 @@ class ModelsPanel(QWidget):
                 self._add_catalog_row(entry)
         if online:
             self._add_section("Biblioteca de Ollama (en línea · tamaños estimados)")
+            featured = [e for e in online if e.get("featured", True)]
+            if len(featured) < len(online):
+                self._add_note(
+                    f"Se muestran {len(featured)} destacados (nuevos y más "
+                    f"descargados) de {len(online)} variantes disponibles. Escribe "
+                    "en el buscador para encontrar cualquier modelo de la "
+                    "biblioteca, por ejemplo «bonsai-2», o el nombre exacto de un "
+                    "modelo de la comunidad («usuario/modelo»)."
+                )
             for entry in sorted(
-                online,
+                featured,
                 key=lambda e: (
                     not e.get("new"),
                     TIER_ORDER.get(e["assessment"]["tier"], 9),
                 ),
             ):
                 self._add_catalog_row(entry)
+        self._custom_name = ""
         self._apply_filters()
         self._restore_download_states()
 
@@ -563,13 +610,21 @@ class ModelsPanel(QWidget):
         if entry.get("thinking"):
             extras.append("razonamiento")
         estimated = " (estimado)" if entry.get("estimated") else ""
-        meta = (
-            ("🆕 nuevo · " if entry.get("new") else "")
-            + f"descarga ~{entry['size_gb']:.1f} GB{estimated} · {entry['params_b']:g}B"
-            + (f" · {' · '.join(extras)}" if extras else "")
-            + f" · {entry['family']}"
-            + (f" · {entry['pulls']} descargas" if entry.get("pulls") else "")
-        )
+        if entry.get("custom"):
+            meta = "🔎 nombre exacto · " + (
+                f"descarga ~{entry['size_gb']:.1f} GB (estimado por la etiqueta)"
+                if entry.get("size_gb")
+                else "tamaño desconocido hasta descargarlo"
+            )
+        else:
+            meta = (
+                ("🆕 nuevo · " if entry.get("new") else "")
+                + f"descarga ~{entry['size_gb']:.1f} GB{estimated}"
+                + f" · {entry['params_b']:g}B"
+                + (f" · {' · '.join(extras)}" if extras else "")
+                + f" · {entry['family']}"
+                + (f" · {entry['pulls']} descargas" if entry.get("pulls") else "")
+            )
         impossible = assessment["tier"] == "imposible"
         explanation = f"{entry['description']} — " + (
             " — ".join(assessment["reasons"][:1]) or assessment["explanation"]
@@ -602,7 +657,12 @@ class ModelsPanel(QWidget):
     def _apply_filters(self) -> None:
         text = self._search.text().strip().lower()
         key = FILTERS[self._filter_combo.currentIndex()][1]
+        self._materialize_matches(text, key)
+        self._sync_custom_row(text, key)
         for name, row in self._rows.items():
+            if name == self._custom_name:
+                row.setVisible(key in (None, "download"))
+                continue
             entry = self._find_entry(name) or {}
             visible = not text or text in name.lower()
             if key == "installed":
@@ -616,6 +676,94 @@ class ModelsPanel(QWidget):
             elif key and entry:
                 visible = visible and entry["assessment"]["tier"] == key
             row.setVisible(visible)
+
+    def _materialize_matches(self, text: str, key: Optional[str]) -> None:
+        """Crea al vuelo las filas de la biblioteca que no son destacadas.
+
+        La biblioteca tiene cientos de variantes: solo se construyen las que
+        coinciden con la búsqueda o con un filtro de compatibilidad/visión.
+        """
+        if not text and key in (None, "installed", "download"):
+            return
+        created = 0
+        for entry in self._catalog_data:
+            name = entry["name"]
+            if name in self._rows or entry.get("featured", True):
+                continue
+            if text and text not in name.lower():
+                continue
+            if key == "vision" and not entry.get("vision"):
+                continue
+            if key in TIER_ORDER and entry["assessment"]["tier"] != key:
+                continue
+            self._add_catalog_row(entry)
+            created += 1
+            if created >= MAX_SEARCH_ROWS:
+                break
+        if created and self._downloads is not None:
+            self._restore_download_states()
+
+    def _sync_custom_row(self, text: str, key: Optional[str]) -> None:
+        """Ofrece descargar un nombre exacto que no figura en la lista."""
+        wanted = text if MODEL_NAME_RE.match(text or "") else ""
+        if wanted and (
+            wanted in self._rows
+            or f"{wanted}:latest" in self._rows
+            or any(n.lower() == wanted for n in self._rows)
+            # Sin etiqueta y con variantes en la lista: ya se ven al buscar.
+            or (
+                ":" not in wanted
+                and any(e.get("family") == wanted for e in self._catalog_data)
+            )
+        ):
+            wanted = ""
+        if wanted == self._custom_name:
+            return
+        if self._custom_name:
+            old = self._rows.pop(self._custom_name, None)
+            busy = self._downloads is not None and self._downloads.is_busy(
+                KIND_OLLAMA, self._custom_name
+            )
+            if old is not None and not busy:
+                old.deleteLater()
+            elif old is not None:
+                self._rows[self._custom_name] = old  # en descarga: se conserva
+            self._catalog_data = [
+                e for e in self._catalog_data if not e.get("custom") or busy
+            ]
+        self._custom_name = ""
+        if not wanted:
+            return
+        tag = wanted.partition(":")[2]
+        params = size_to_params(tag) if tag else None
+        size_gb = estimate_size_gb(params) if params else 0.0
+        assessment = assess_model(
+            model_name=wanted,
+            size_bytes=int(size_gb * 1024**3) or None,
+            parameter_size=f"{params}B" if params else None,
+            hw=self._hw or None,
+            installed=False,
+            disk_free_gb=self._hw.get("disk_free_gb"),
+        ).to_dict()
+        entry = {
+            "name": wanted,
+            "size_gb": size_gb,
+            "size_bytes": int(size_gb * 1024**3),
+            "params_b": params or 0,
+            "family": wanted.split(":")[0],
+            "description": "No figura en la lista: se buscará en ollama.com con "
+            "este nombre exacto",
+            "estimated": True,
+            "custom": True,
+            "assessment": assessment,
+        }
+        self._catalog_data.append(entry)
+        self._custom_name = wanted
+        self._add_catalog_row(entry)
+        # Arriba de la lista, debajo de los instalados no: al principio.
+        row = self._rows[wanted]
+        self._vbox.removeWidget(row)
+        self._vbox.insertWidget(0, row)
 
     def _find_entry(self, name: str) -> Optional[dict]:
         for entry in self._installed_data:

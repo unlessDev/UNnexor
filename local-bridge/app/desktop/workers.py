@@ -417,7 +417,7 @@ class HardwareWorker(QThread):
             catalog: List[Dict[str, Any]] = []
             installed_names = {row["name"].split(":")[0] for row in installed}
             installed_full = {row["name"].lower() for row in installed}
-            for item in recommended_catalog():
+            for item in recommended_catalog(limit=None):
                 name = item["name"].lower()
                 if name in installed_full or (
                     not item.get("estimated") and name.split(":")[0] in installed_names
