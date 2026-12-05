@@ -35,6 +35,21 @@ navegador, una aplicación de escritorio y modelos de IA locales (Ollama):
 > Presentación completa del proyecto: **[docs/UNNEXOR_OVERVIEW.md](docs/UNNEXOR_OVERVIEW.md)**.
 > Identidad gráfica y nombres técnicos conservados: [docs/BRANDING.md](docs/BRANDING.md).
 
+## 🎬 Video: instalación y uso en 4 minutos
+
+<p align="center">
+  <a href="https://github.com/unlessDev/UNnexor/releases/download/v2.1.1/UNnexor-Presentation.mp4">
+    <img src="docs/media/unnexor-video-poster.jpg" alt="Ver la presentación en video de UNnexor (3:54)" width="720">
+  </a>
+</p>
+
+Recorrido real por toda la aplicación: instalación, emparejar la extensión,
+*Consultar* y *Enviar directamente*, panel flotante, captura con visión,
+Centro de control, Modelos de IA, Recomendar configuración, copiloto en tiempo
+real (conversación y traducción en vivo), proveedores y ajustes.
+**[▶ Ver el video (MP4, 1080p, 53 MB)](https://github.com/unlessDev/UNnexor/releases/download/v2.1.1/UNnexor-Presentation.mp4)** ·
+[subtítulos .srt](https://github.com/unlessDev/UNnexor/releases/download/v2.1.1/UNnexor-Subtitles.srt)
+
 ### Requisitos principales
 
 - Windows 10/11 de 64 bits.
