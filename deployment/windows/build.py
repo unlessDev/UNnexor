@@ -300,6 +300,10 @@ def gui_smoke(exe: Path, timeout: int = 90) -> Dict[str, object]:
                     process.wait(timeout=10)
 
 
+TRANSLATIONS_DIR = "_internal/PySide6/translations"
+KEEP_TRANSLATIONS = frozenset({"qtbase_es.qm"})
+
+
 def _prune_runtime(app_dir: Path) -> Dict[str, object]:
     """Elimina módulos Qt no usados por una app solo-Widgets.
 
@@ -316,9 +320,6 @@ def _prune_runtime(app_dir: Path) -> Dict[str, object]:
         "_internal/PySide6/opengl32sw.dll",
         "_internal/PySide6/plugins/imageformats/qpdf.dll",
     ]
-    directories = [
-        "_internal/PySide6/translations",
-    ]
     removed: list[str] = []
     freed = 0
     for relative in targets:
@@ -327,13 +328,32 @@ def _prune_runtime(app_dir: Path) -> Dict[str, object]:
             freed += path.stat().st_size
             path.unlink()
             removed.append(relative)
-    for relative in directories:
-        path = app_dir / relative
-        if path.is_dir():
-            freed += _folder_size(path)
-            shutil.rmtree(path)
-            removed.append(relative + "/")
-    return {"removed": removed, "freed_bytes": freed}
+    # Traducciones de Qt: solo se conserva el español (botones estándar
+    # «Cerrar», «Guardar», «Sí»…; app/desktop/qt_i18n.py). El resto sobra.
+    translations = app_dir / TRANSLATIONS_DIR
+    if translations.is_dir():
+        for path in sorted(translations.iterdir()):
+            if path.name in KEEP_TRANSLATIONS:
+                continue
+            freed += _folder_size(path) if path.is_dir() else path.stat().st_size
+            if path.is_dir():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+            removed.append(f"{TRANSLATIONS_DIR}/{path.name}")
+    missing = [
+        name for name in KEEP_TRANSLATIONS if not (translations / name).is_file()
+    ]
+    if missing:
+        raise RuntimeError(
+            "Faltan las traducciones de Qt al español en el paquete: "
+            + ", ".join(missing)
+        )
+    return {
+        "removed": removed,
+        "freed_bytes": freed,
+        "kept_translations": sorted(KEEP_TRANSLATIONS),
+    }
 
 
 def build(*, skip_smoke: bool = False) -> Dict[str, object]:
