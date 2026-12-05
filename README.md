@@ -78,8 +78,8 @@ muestra el panel; al cerrarlo detiene todo lo que inició. Ver
 | Extensión MV3 | Funcional; paquete de tienda generado y validado localmente |
 | Puente local + panel | Funcional; ejecutable one-folder generado y validado |
 | Copiloto en tiempo real | Funcional (conversación con escucha continua/temporizada/manual, traducción, desafíos); incluido en el ejecutable |
-| Pruebas | `532 passed, 1 skipped` (2026-11-29, versión 2.1.1) |
-| Instalador Windows | **v2.1.1 publicado** en [Releases](https://github.com/unlessDev/UNnexor/releases/latest) (Inno Setup, por usuario, sin firma Authenticode) |
+| Pruebas | `534 passed, 1 skipped` (2026-12-05, versión 2.1.2) |
+| Instalador Windows | **v2.1.2 publicado** en [Releases](https://github.com/unlessDev/UNnexor/releases/latest) (Inno Setup, por usuario, sin firma Authenticode) |
 | Publicación en tiendas | No iniciada; requiere cuentas de desarrollador y URL pública de privacidad |
 | Licencia | **Apache-2.0** ([LICENSE](LICENSE)) |
 | macOS / Linux | Previstos; por ahora solo Windows 10/11 x64 |

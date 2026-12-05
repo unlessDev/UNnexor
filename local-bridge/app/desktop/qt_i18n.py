@@ -35,6 +35,7 @@ def install_qt_translations(app: QApplication) -> bool:
     for folder in _candidate_dirs():
         if translator.load(QLocale(LANGUAGE), "qtbase", "_", str(folder)):
             app.installTranslator(translator)
+            log.info("Traducciones de Qt al español cargadas desde %s", folder)
             return True
     log.info("Traducciones de Qt al español no disponibles; se usa el inglés.")
     return False
