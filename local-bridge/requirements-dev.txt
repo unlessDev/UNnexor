@@ -3,4 +3,4 @@
 #   ruff → lint y orden de imports (config en pyproject.toml)
 #   mypy → verificación de tipos (estricta en los paquetes del copiloto)
 ruff>=0.8,<1
-mypy>=1.13,<2
+mypy>=2.4.1,<3
