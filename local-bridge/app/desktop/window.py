@@ -15,7 +15,7 @@ import base64
 import logging
 import os
 import tempfile
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from PySide6.QtCore import QPoint, QRect, QSettings, QStandardPaths, Qt, QTimer
 from PySide6.QtGui import QCursor, QGuiApplication, QPixmap
@@ -69,6 +69,11 @@ from .widgets import (
 )
 from .window_manager import HoverScrollHook, NoActivateFilter, apply_noactivate
 from .workers import DiagnosticsWorker, GenerationWorker, OCRWorker, StatusWorker
+
+if TYPE_CHECKING:  # solo para anotaciones: se importan al usarse
+    from .control_center import ControlCenter
+    from .copilot.window import CopilotWindow
+    from .screenshot import RegionSelector
 
 log = logging.getLogger("unnexor.window")
 
@@ -137,16 +142,16 @@ class BridgeWindow(QMainWindow):
         self._footer_transient_text = ""
         self._footer_is_error = False
         # Estado del flujo de captura de pantalla.
-        self._capture_selector = None
+        self._capture_selector: Optional[RegionSelector] = None
         self._capture_was_visible = True
         self._ocr_workers: list = []
         # Redimensionado manual: (cursor global, marco inicial, bordes).
         self._resize_origin: Optional[tuple[QPoint, QRect, Qt.Edge]] = None
         self._pending_ocr_instruction: Optional[str] = None
         # Copiloto en tiempo real (se crea al abrirlo por primera vez).
-        self._copilot_window = None
+        self._copilot_window: Optional[CopilotWindow] = None
         # Centro de control (gestión unificada) y cola común de descargas.
-        self._control_center = None
+        self._control_center: Optional[ControlCenter] = None
         self._reachable: Optional[bool] = None
         self._conn_detail = ""
         from .downloads import DownloadManager

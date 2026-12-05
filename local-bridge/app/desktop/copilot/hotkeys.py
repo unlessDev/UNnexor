@@ -69,7 +69,9 @@ class _Filter(QAbstractNativeEventFilter):
         super().__init__()
         self._dispatch = dispatch
 
-    def nativeEventFilter(self, event_type: QByteArray | bytes, message: int) -> Any:
+    def nativeEventFilter(
+        self, event_type: QByteArray | bytes | bytearray | memoryview, message: int
+    ) -> Any:
         kind = event_type.data() if isinstance(event_type, QByteArray) else event_type
         if bytes(kind) not in (b"windows_generic_MSG", b"windows_dispatcher_MSG"):
             return False, 0
