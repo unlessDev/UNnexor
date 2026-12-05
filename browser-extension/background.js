@@ -116,7 +116,7 @@ async function handleSend(msg, sender) {
     case 401:
       return {
         ok: false,
-        error: "La vinculación no es válida. Abre UNnexor → ⚙ → Emparejar extensión y vuelve a conectar.",
+        error: "La vinculación no es válida. Abre UNnexor → ☰ → Extensión y soporte → Emparejar la extensión y vuelve a conectar.",
       };
     case 403:
       return {

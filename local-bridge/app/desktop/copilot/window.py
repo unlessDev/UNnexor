@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QSize, QTimer
+from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtGui import QFont, QFontMetrics
 from PySide6.QtWidgets import (
     QHBoxLayout,
     QListWidget,
@@ -86,10 +87,11 @@ class CopilotWindow(QMainWindow):
         layout.setSpacing(0)
         self.nav = QListWidget()
         self.nav.setObjectName("nav")
-        self.nav.setFixedWidth(220)
         from .. import icons
 
         self.nav.setIconSize(QSize(18, 18))
+        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav.setTextElideMode(Qt.TextElideMode.ElideRight)
         for key, label in PAGES:
             item = QListWidgetItem(icons.icon(PAGE_ICONS[key], "#c9cde0"), label)
             self.nav.addItem(item)
@@ -97,6 +99,15 @@ class CopilotWindow(QMainWindow):
         self.stack = QStackedWidget()
         layout.addWidget(self.stack, 1)
         self.setCentralWidget(root)
+        # Ancho según el texto más largo con la fuente real (hoja de estilos y
+        # escala de Windows): sin barra horizontal ni etiquetas cortadas.
+        nav_font = QFont(self.nav.font())
+        nav_font.setPixelSize(13)  # el de #nav en COPILOT_QSS
+        metrics = QFontMetrics(nav_font)
+        widest = max(metrics.horizontalAdvance(t) for _, t in PAGES)
+        # icono (18) + separación (8) + padding del ítem (12+12) + márgenes
+        # internos de la lista y del ítem (Fusion añade ~20 px).
+        self.nav.setFixedWidth(max(220, widest + 18 + 8 + 24 + 20))
 
         self.home = HomePage(c)
         self.conversation = ConversationPage(c)
