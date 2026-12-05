@@ -3,7 +3,7 @@
 Sustituye a la ventana de terminal que mostraba las peticiones HTTP: los
 registros se capturan siempre en memoria (los últimos ``MAX_LINES``) y en
 ``bridge.log``, pero la ventana solo aparece si el usuario la abre desde el
-menú ⚙ o marca "Mostrar al iniciar". Oculta no tiene ventana ni icono en la
+menú ☰ o marca "Mostrar al iniciar". Oculta no tiene ventana ni icono en la
 barra de tareas y no afecta al servidor.
 """
 

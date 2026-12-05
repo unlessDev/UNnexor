@@ -25,7 +25,6 @@ from PySide6.QtWidgets import (
     QPlainTextEdit,
     QProgressBar,
     QPushButton,
-    QScrollArea,
     QTableWidget,
     QTableWidgetItem,
     QTextBrowser,
@@ -40,7 +39,7 @@ from ...providers.catalog import provider_catalog
 from ...routing.router import Strategy, Task
 from ...stt.catalog import ALL_MODELS, get_spec
 from ...stt.factory import engine_status
-from .common import hint, language_combo, select_data, title
+from .common import hint, language_combo, scroll_body, select_data, title
 from .controller import CopilotController
 from .tasks import run_async
 
@@ -55,7 +54,7 @@ class HomePage(QWidget):
     def __init__(self, controller: CopilotController) -> None:
         super().__init__()
         self._c = controller
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(scroll_body(self))
         layout.addWidget(title("Copiloto en tiempo real"))
         layout.addWidget(
             hint(
@@ -87,6 +86,7 @@ class HomePage(QWidget):
             card.setObjectName("card")
             card_layout = QVBoxLayout(card)
             heading = QLabel(name)
+            heading.setWordWrap(True)
             heading.setStyleSheet("font-size: 14px; font-weight: 700;")
             body = hint(text)
             button = QPushButton("Abrir")
@@ -211,7 +211,7 @@ class ProfilesPage(QWidget):
         super().__init__()
         self._c = controller
         self._current: ContextProfile | None = None
-        outer = QVBoxLayout(self)
+        outer = QVBoxLayout(scroll_body(self))
         outer.addWidget(title("Perfiles y base de conocimiento"))
         outer.addWidget(
             hint(
@@ -255,9 +255,17 @@ class ProfilesPage(QWidget):
         self.glossary.setPlaceholderText(
             "Términos que el reconocimiento de voz debe conocer"
         )
-        self.allow_remote = QCheckBox(
-            "Permitir enviar extractos de este perfil a servicios externos autorizados"
+        self.allow_remote = QCheckBox("Permitir enviar extractos a servicios externos")
+        self.allow_remote.setToolTip(
+            "Solo a los servicios externos que autorizaste en 'Motores y modelos'."
         )
+        line_height = self.about.fontMetrics().lineSpacing()
+        self.about.setMinimumHeight(line_height * 5 + 16)
+        self.about.setTabChangesFocus(True)
+        form.setVerticalSpacing(8)
+        # En ventanas angostas el campo pasa debajo de su etiqueta en vez de
+        # recortarse o forzar un scroll horizontal.
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         for label, widget in (
             ("Nombre", self.name),
             ("Rol o puesto", self.role),
@@ -271,27 +279,40 @@ class ProfilesPage(QWidget):
             ("Glosario", self.glossary),
             ("", self.allow_remote),
         ):
+            if widget is not self.about:
+                # Altura natural: el texto nunca se recorta por abajo.
+                widget.setMinimumHeight(widget.sizeHint().height())
             form.addRow(label, widget)
         save = QPushButton("Guardar perfil")
         save.setObjectName("primary")
         activate = QPushButton("Usar en el copiloto")
         save_row = QHBoxLayout()
+        save_row.setContentsMargins(0, 6, 0, 0)
         save_row.addWidget(save)
         save_row.addWidget(activate)
+        save_row.addStretch(1)
+        for button in (save, activate):
+            button.setMinimumHeight(button.sizeHint().height())
         form.addRow("", self._wrap(save_row))
-        row.addWidget(form_box, 2)
-        outer.addLayout(row, 2)
+        self.list.setMinimumWidth(130)
+        self.list.setMaximumWidth(220)
+        row.addWidget(form_box, 1)
+        outer.addLayout(row)
 
         docs = QGroupBox("Documentos del perfil")
         docs_layout = QVBoxLayout(docs)
         docs_layout.addWidget(hint(PROFILE_DOCS_HELP))
         self.docs = QListWidget()
+        self.docs.setMinimumHeight(line_height * 5 + 16)
         docs_layout.addWidget(self.docs, 1)
         doc_buttons = QHBoxLayout()
         add = QPushButton("Añadir archivos…")
         note = QPushButton("Añadir nota…")
         remove = QPushButton("Quitar")
-        embed = QPushButton("Búsqueda semántica (embeddings)")
+        embed = QPushButton("Búsqueda semántica")
+        embed.setToolTip(
+            "Indexa los documentos con embeddings para buscar por significado."
+        )
         for button in (add, note, remove, embed):
             doc_buttons.addWidget(button)
         doc_buttons.addStretch(1)
@@ -303,12 +324,14 @@ class ProfilesPage(QWidget):
         search_row = QHBoxLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText("Probar una búsqueda en los documentos…")
+        self.search.setMinimumHeight(self.search.sizeHint().height())
         search_row.addWidget(self.search)
         docs_layout.addLayout(search_row)
         self.results = QTextBrowser()
-        self.results.setMaximumHeight(140)
+        self.results.setMinimumHeight(line_height * 4 + 16)
+        self.results.setMaximumHeight(160)
         docs_layout.addWidget(self.results)
-        outer.addWidget(docs, 2)
+        outer.addWidget(docs, 1)
 
         new.clicked.connect(self.new_profile)
         delete.clicked.connect(self.delete_profile)
@@ -611,15 +634,7 @@ class EnginesPage(QWidget):
     def __init__(self, controller: CopilotController) -> None:
         super().__init__()
         self._c = controller
-        scroll = QScrollArea(self)
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scroll)
-        content = QWidget()
-        scroll.setWidget(content)
-        layout = QVBoxLayout(content)
+        layout = QVBoxLayout(scroll_body(self))
         layout.addWidget(title("Motores y modelos"))
         layout.addWidget(hint(PLAN_DISCLAIMER))
 
@@ -672,7 +687,7 @@ class EnginesPage(QWidget):
                 "para usarlo; 'Costos' para servicios que pueden cobrar o "
                 "consumir saldo; 'Documentos' para enviar extractos de tus "
                 "documentos personales. Conecta las claves en el panel principal "
-                "(⚙ → Proveedores de API)."
+                "(☰ → Proveedores de API)."
             )
         )
         self.table = QTableWidget(0, 6)
@@ -1098,7 +1113,7 @@ class PrivacyPage(QWidget):
     def __init__(self, controller: CopilotController) -> None:
         super().__init__()
         self._c = controller
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(scroll_body(self))
         layout.addWidget(title("Privacidad y datos"))
         layout.addWidget(
             hint(

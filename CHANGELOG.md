@@ -6,6 +6,33 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [2.1.2] - 2026-12-05
+
+Versión de mantenimiento sobre 2.1.1: legibilidad del copiloto y textos en
+español.
+
+### Correcciones
+- **Perfiles y documentos**: el campo «Experiencia» se veía aplastado en una
+  sola línea con el texto cortado, y los botones «Guardar perfil / Usar en
+  el copiloto» quedaban reducidos a una línea. Ahora «Experiencia» muestra 5
+  líneas, cada campo conserva su altura y en ventanas angostas el campo pasa
+  debajo de su etiqueta.
+- Las páginas del copiloto se desplazan en lugar de aplastar los controles
+  cuando la ventana es pequeña.
+- Conversación: los atajos de escucha tienen su propia fila y se leen
+  completos («Ctrl+Alt+Shift+L»).
+- Menú lateral del copiloto sin barra horizontal ni etiquetas cortadas.
+- Los botones estándar de Qt salen en español («Cerrar», «Guardar»,
+  «Cancelar», «Sí», «No») en lugar de en inglés.
+- Las referencias al antiguo menú ⚙ (asistente de inicio, copiloto,
+  opciones y mensajes de la extensión) indican el menú ☰ actual.
+- `scripts/install.ps1` ya no pide copiar el token ni el ID de la extensión
+  al `.env`: indica el emparejamiento con el código de 6 dígitos.
+
+### Documentación
+- Video de presentación (3:54) en el README, la guía de instalación y la
+  del copiloto.
+
 ## [2.1.1] - 2026-11-29
 
 Versión de mantenimiento sobre 2.1.0.

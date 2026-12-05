@@ -120,7 +120,7 @@ $("pairBtn").addEventListener("click", async () => {
       setTimeout(() => gotoStep(3), 900);
     } else if (resp.status === 403) {
       statusBox("pairStatus", "err",
-        "<strong>Código inválido o caducado.</strong><small>Pide uno nuevo en el panel (⚙ → Emparejar extensión). Cada código vale 10 minutos y un solo uso.</small>");
+        "<strong>Código inválido o caducado.</strong><small>Pide uno nuevo en el panel (☰ → Extensión y soporte → Emparejar la extensión). Cada código vale 10 minutos y un solo uso.</small>");
     } else if (resp.status === 429) {
       statusBox("pairStatus", "err",
         "<strong>Demasiados intentos.</strong><small>Espera un minuto y vuelve a probar.</small>");

@@ -5,7 +5,14 @@ from __future__ import annotations
 import html
 
 from PySide6.QtGui import QPdfWriter, QTextDocument
-from PySide6.QtWidgets import QComboBox, QFrame, QLabel, QWidget
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFrame,
+    QLabel,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
 from ..styles import ACCENT, BORDER, GREEN, MUTED, PANEL, RED, TEXT
 
@@ -48,6 +55,26 @@ QFrame#card {{ background: {PANEL}; border: 1px solid {BORDER}; border-radius: 1
 QFrame#card:hover {{ border-color: {ACCENT}; }}
 QCheckBox {{ spacing: 6px; }}
 """
+
+
+def scroll_body(page: QWidget) -> QWidget:
+    """Da scroll a una página y devuelve el widget donde va su contenido.
+
+    Si la ventana es más baja o angosta que el contenido, la página se
+    desplaza en lugar de aplastar los controles por debajo de su tamaño
+    mínimo (texto recortado, campos de una línea ilegibles).
+    """
+    scroll = QScrollArea(page)
+    scroll.setObjectName("pageScroll")
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    outer = QVBoxLayout(page)
+    outer.setContentsMargins(0, 0, 0, 0)
+    outer.addWidget(scroll)
+    content = QWidget()
+    content.setObjectName("pageBody")
+    scroll.setWidget(content)
+    return content
 
 
 def title(text: str) -> QLabel:

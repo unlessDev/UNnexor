@@ -437,6 +437,9 @@ def run_bridge(
     if migrated_groups:
         log.info("Preferencias migradas desde Extdator: %s", ", ".join(migrated_groups))
     app.setStyle("Fusion")
+    from .desktop.qt_i18n import install_qt_translations
+
+    install_qt_translations(app)
     app.setWindowIcon(app_icon())
     font = QFont()
     font.setFamilies(["Cascadia Mono", "Consolas", "DejaVu Sans Mono", "Courier New"])

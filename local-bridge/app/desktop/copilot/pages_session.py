@@ -42,6 +42,7 @@ from .common import (
     export_pdf,
     hint,
     language_combo,
+    scroll_body,
     select_data,
     title,
     transcript_line_html,
@@ -190,7 +191,7 @@ class ConversationPage(QWidget):
         self._c = controller
         self._items: dict[int, QAItem] = {}
         self._list_items: dict[int, QListWidgetItem] = {}
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(scroll_body(self))
         layout.addWidget(title("Asistencia en conversaciones"))
         layout.addWidget(
             hint(
@@ -223,6 +224,11 @@ class ConversationPage(QWidget):
         # --- Control del tiempo de escucha (ventanas de escucha) ---------
         listen = QHBoxLayout()
         self.listen_mode = QComboBox()
+        # Se puede angostar (el texto largo se abrevia) sin desbordar la fila.
+        self.listen_mode.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.listen_mode.setMinimumContentsLength(14)
         for key, label in (
             ("continuous", "Escucha continua (detección automática)"),
             ("timed", "Escucha temporizada"),
@@ -249,23 +255,34 @@ class ConversationPage(QWidget):
         self.listen_hotkey.setToolTip(
             "Atajo global para iniciar/terminar la escucha (p. ej. Ctrl+Alt+Shift+L)"
         )
-        self.listen_hotkey.setMaximumWidth(150)
         self.listen_cancel_hotkey = QLineEdit()
         self.listen_cancel_hotkey.setPlaceholderText("Ctrl+Alt+Shift+X")
         self.listen_cancel_hotkey.setToolTip("Atajo global para descartar la escucha")
-        self.listen_cancel_hotkey.setMaximumWidth(150)
+        # Ancho para el atajo completo («Ctrl+Alt+Shift+L») sin recortes.
+        key_width = self.listen_hotkey.fontMetrics().horizontalAdvance(
+            "Ctrl+Alt+Shift+WW"
+        )
+        for field in (self.listen_hotkey, self.listen_cancel_hotkey):
+            field.setMinimumWidth(key_width + 20)
+            field.setMaximumWidth(key_width + 60)
+        self.listen_presets.setMinimumContentsLength(len("Duración…") + 1)
         apply_keys = QPushButton("Aplicar atajos")
         apply_keys.clicked.connect(self._apply_listen_hotkeys)
         listen.addWidget(QLabel("Escucha:"))
         listen.addWidget(self.listen_mode, 1)
         listen.addWidget(self.listen_seconds)
         listen.addWidget(self.listen_presets)
-        listen.addWidget(QLabel("Atajo:"))
-        listen.addWidget(self.listen_hotkey)
-        listen.addWidget(QLabel("Cancelar:"))
-        listen.addWidget(self.listen_cancel_hotkey)
-        listen.addWidget(apply_keys)
         layout.addLayout(listen)
+        # Los atajos van en su propia fila: en una sola no entraban y se
+        # veían recortados («:+Shift+L»).
+        keys = QHBoxLayout()
+        keys.addWidget(QLabel("Atajo:"))
+        keys.addWidget(self.listen_hotkey)
+        keys.addWidget(QLabel("Cancelar:"))
+        keys.addWidget(self.listen_cancel_hotkey)
+        keys.addWidget(apply_keys)
+        keys.addStretch(1)
+        layout.addLayout(keys)
 
         window_row = QHBoxLayout()
         self.listen_button = QPushButton("🎙 Escuchar")
@@ -641,7 +658,7 @@ class TranslationPage(QWidget):
     def __init__(self, controller: CopilotController) -> None:
         super().__init__()
         self._c = controller
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(scroll_body(self))
         layout.addWidget(title("Traducción en tiempo real"))
         layout.addWidget(
             hint(

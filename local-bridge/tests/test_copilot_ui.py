@@ -71,6 +71,29 @@ def test_all_pages_build_and_navigate(window):
     assert window.stack.currentWidget() is window.translation
 
 
+def test_small_window_scrolls_instead_of_squashing_fields(window, qapp):
+    """En la ventana mínima ningún campo queda por debajo de su altura
+    natural (texto recortado) y «Experiencia» admite varias líneas."""
+    from PySide6.QtWidgets import QComboBox, QLineEdit, QPlainTextEdit, QWidget
+
+    window.resize(860, 560)
+    window.show()
+    for key in ("profiles", "conversation", "translation", "challenges", "home"):
+        window.open_page(key)
+        qapp.processEvents()
+        page = getattr(window, key)
+        body = page.findChild(QWidget, "pageBody")
+        assert body is not None, key
+        fields = [*body.findChildren(QLineEdit), *body.findChildren(QComboBox)]
+        for field in fields:
+            if field.isVisibleTo(page) and not isinstance(field.parent(), QComboBox):
+                assert field.height() >= field.sizeHint().height(), (key, field)
+    about = window.profiles.about
+    assert isinstance(about, QPlainTextEdit)
+    assert about.height() >= about.fontMetrics().lineSpacing() * 4
+    window.hide()
+
+
 def test_start_without_sources_or_engine_is_rejected(window):
     s = window.controller.settings
     s.capture_system = False
