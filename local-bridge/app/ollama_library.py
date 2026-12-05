@@ -283,6 +283,16 @@ class LibraryCatalog:
                 previous.error = str(exc)
                 if previous.models:
                     previous.status = "cache"
+                # La versión de Ollama se consulta igual (otra fuente): el aviso
+                # de actualización no depende de que la biblioteca se lea bien.
+                latest = self.latest_version()
+                if latest and latest != previous.latest_ollama:
+                    previous.latest_ollama = latest
+                    if previous.models:
+                        try:
+                            self._save(previous)
+                        except OSError as save_exc:  # pragma: no cover
+                            log.warning("No se pudo guardar la caché: %s", save_exc)
                 return previous
             now = self._clock().isoformat(timespec="seconds")
             known = {m.name: m.first_seen for m in previous.models}

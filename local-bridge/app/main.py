@@ -20,6 +20,7 @@ import logging.handlers
 import sys
 import threading
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -61,8 +62,15 @@ def setup_logging(cfg: Config) -> None:
         root.addHandler(console)
 
 
-def start_catalog_refresh(supervisor: OllamaSupervisor) -> None:
-    """Actualiza (en segundo plano) el catálogo y comprueba la versión."""
+def start_catalog_refresh(
+    supervisor: OllamaSupervisor,
+    on_update: Callable[[str, str], None] | None = None,
+) -> None:
+    """Actualiza (en segundo plano) el catálogo y comprueba la versión.
+
+    ``on_update(instalada, última)`` se llama si hay una versión más nueva
+    de Ollama (desde el hilo de fondo: debe ser seguro entre hilos).
+    """
     from .ollama_library import default_catalog, version_status
 
     def _run() -> None:
@@ -91,6 +99,8 @@ def start_catalog_refresh(supervisor: OllamaSupervisor) -> None:
         installed = supervisor.startup.version if supervisor.startup else ""
         state, message = version_status(installed, snapshot.latest_ollama)
         (log.warning if state == "update" else log.info)(message)
+        if state == "update" and on_update is not None:
+            on_update(installed, snapshot.latest_ollama.lstrip("v"))
 
     threading.Thread(target=_run, name="catalog-refresh", daemon=True).start()
 
@@ -473,7 +483,12 @@ def run_bridge(
 
     supervisor = start_ollama_supervisor(cfg, wait=False)
     if cfg.online_catalog:
-        start_catalog_refresh(supervisor)
+        from .desktop.tray import OllamaUpdateNotice
+
+        update_notice = OllamaUpdateNotice(app)
+        if tray is not None:
+            update_notice.available.connect(tray.notify_ollama_update)
+        start_catalog_refresh(supervisor, on_update=update_notice.available.emit)
 
     def _shutdown() -> None:
         # Cierre ordenado: capturas y workers, servidor HTTP (libera el
