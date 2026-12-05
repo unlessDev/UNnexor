@@ -2,7 +2,7 @@
 
 Tres pasos: bienvenida y privacidad, requisitos locales (Ollama y modelo
 activo) y emparejamiento de la extensión con un código efímero. Se muestra
-una sola vez en el primer arranque real y puede reabrirse desde el menú ⚙.
+una sola vez en el primer arranque real y puede reabrirse desde el menú ☰.
 
 Las comprobaciones de Ollama se ejecutan en el pool de hilos de Qt para no
 bloquear la interfaz. La comprobación de requisitos es informativa: el
@@ -232,7 +232,7 @@ class OnboardingDialog(QDialog):
         layout.addWidget(title)
         subtitle = QLabel(
             "Tres pasos para dejar UNnexor listo. Puedes volver a abrirlo "
-            "desde el menú ⚙."
+            "desde el menú ☰ → Extensión y soporte."
         )
         subtitle.setObjectName("onboardingSubtitle")
         subtitle.setWordWrap(True)
@@ -355,7 +355,7 @@ class OnboardingDialog(QDialog):
 
         self._requirements_note = QLabel(
             "Si aún no tienes Ollama, instálalo desde ollama.com/download. "
-            "También puedes usar un proveedor de API remoto desde el menú ⚙."
+            "También puedes usar un proveedor de API remoto desde el menú ☰."
         )
         self._requirements_note.setObjectName("onboardingSubtitle")
         self._requirements_note.setWordWrap(True)
@@ -531,7 +531,7 @@ class OnboardingDialog(QDialog):
             self._requirements_note.setText(
                 "Arranca Ollama o instálalo desde ollama.com/download y pulsa "
                 "«Volver a comprobar». También puedes usar un proveedor de API "
-                "remoto desde el menú ⚙."
+                "remoto desde el menú ☰."
             )
 
     def _choose_model(self) -> None:

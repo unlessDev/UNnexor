@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 from ...copilot.challenges import ChallengeResult, ChangeDetector, fingerprint
 from ..screenshot import fit_for_vision
 from ..widgets import AssistantMessage, ChatScroller, UserMessage, make_chat_area
-from .common import hint, title
+from .common import hint, scroll_body, title
 from .controller import CopilotController
 
 MAX_IMAGES = 4
@@ -69,7 +69,7 @@ class ChallengesPage(QWidget):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._periodic_tick)
 
-        layout = QVBoxLayout(self)
+        layout = QVBoxLayout(scroll_body(self))
         layout.addWidget(title("Análisis y resolución de desafíos"))
         layout.addWidget(
             hint(

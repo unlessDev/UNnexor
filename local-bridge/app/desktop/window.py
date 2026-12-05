@@ -952,7 +952,7 @@ class BridgeWindow(QMainWindow):
         )
         dialog.openSettingsRequested.connect(lambda: self._open_settings(parent=dialog))
         # Se marca como visto al mostrarlo: cerrar el asistente no debe
-        # hacer que reaparezca en cada arranque. Sigue disponible en ⚙.
+        # hacer que reaparezca en cada arranque. Sigue disponible en ☰.
         self._settings.setValue(ONBOARDING_SEEN_KEY, True)
         self._settings.sync()
         self._onboarding_dialog = dialog
