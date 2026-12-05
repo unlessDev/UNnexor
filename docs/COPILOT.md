@@ -8,6 +8,10 @@ flotante con el botón **🧭** o desde **☰ → Copiloto en tiempo real…**.
 > Whisper local, Ollama y Groq). El ejecutable/instalador todavía no
 > incluye sus dependencias de audio y voz: ver `docs/COPILOT_STATUS.md`.
 
+> 🎬 El [video de presentación](https://github.com/unlessDev/UNnexor/releases/download/v2.1.1/UNnexor-Presentation.mp4) muestra el
+> copiloto en funcionamiento (desde el minuto 2:32): conversación con audio real y
+> traducción en vivo.
+
 ## Uso responsable
 
 - Avisa y obtén el consentimiento de las personas cuando grabar o
