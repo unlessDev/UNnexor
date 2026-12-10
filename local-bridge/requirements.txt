@@ -33,6 +33,6 @@ pypdf>=7.1.1,<8
 #           latex2mathml y la fuente STIX Two Math, OFL)
 # Pygments → resaltado de sintaxis de los bloques de código (BSD-2)
 ziamath>=0.13,<1
-Pygments>=2.17,<3
+Pygments>=2.21.0,<3
 pytest>=8,<9
 black>=24,<27
