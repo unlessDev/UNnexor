@@ -28,7 +28,7 @@ keyring>=25.7.0,<27
 numpy>=2.5.5,<3
 soundcard>=0.4.5,<0.5
 faster-whisper>=1.1,<2
-pypdf>=7.1.1,<8
+pypdf>=7.3.0,<8
 # ziamath → fórmulas: LaTeX → MathML → SVG en Python puro (MIT; trae ziafont,
 #           latex2mathml y la fuente STIX Two Math, OFL)
 # Pygments → resaltado de sintaxis de los bloques de código (BSD-2)
