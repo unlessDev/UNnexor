@@ -52,24 +52,29 @@ real (conversación y traducción en vivo), proveedores y ajustes.
 
 ### Requisitos principales
 
-- Windows 10/11 de 64 bits.
+- Windows 10/11 de 64 bits, Linux x86_64 (Ubuntu 22.04+, Debian 12+ y
+  derivadas) o macOS 12+ en Apple Silicon.
 - [Ollama](https://ollama.com/download) instalado (UNnexor lo inicia si no
   está abierto y lo detiene al salir solo si lo inició él).
 - Chrome, Brave o Edge para la extensión.
 - Desde el código fuente: Python 3.12.
 
-### Descargar para Windows
+### Descargar
 
 <p>
-  <a href="https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-Setup-Windows-x64.exe"><b>⬇ Descargar UNnexor para Windows (instalador .exe)</b></a>
+  <a href="https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-Setup-Windows-x64.exe"><b>⬇ Windows (instalador .exe)</b></a>
+  · <a href="https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-macOS-arm64.dmg"><b>⬇ macOS (.dmg, Apple Silicon)</b></a>
+  · <a href="https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-Linux-x64.deb"><b>⬇ Linux (.deb)</b></a>
+  · <a href="https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-Linux-x64.tar.gz">Linux (.tar.gz)</a>
   · <a href="https://github.com/unlessDev/UNnexor/releases/latest">todas las descargas</a>
 </p>
 
 Ejecuta el instalador (no requiere administrador; Windows SmartScreen puede
 avisar porque aún no está firmado: «Más información» → «Ejecutar de todas
 formas») y abre **UNnexor** desde el menú Inicio. Al abrirse inicia el puente local, comprueba Ollama y
-muestra el panel; al cerrarlo detiene todo lo que inició. Ver
-[docs/INSTALLATION.md](docs/INSTALLATION.md).
+muestra el panel; al cerrarlo detiene todo lo que inició. En Linux y macOS
+sigue los pasos de [docs/INSTALLATION.md](docs/INSTALLATION.md#linux)
+(primera apertura en macOS: clic derecho → Abrir).
 
 ## Estado del proyecto
 
@@ -82,7 +87,7 @@ muestra el panel; al cerrarlo detiene todo lo que inició. Ver
 | Instalador Windows | **v2.1.3 publicado** en [Releases](https://github.com/unlessDev/UNnexor/releases/latest) (Inno Setup, por usuario, sin firma Authenticode) |
 | Publicación en tiendas | No iniciada; requiere cuentas de desarrollador y URL pública de privacidad |
 | Licencia | **Apache-2.0** ([LICENSE](LICENSE)) |
-| macOS / Linux | Previstos; por ahora solo Windows 10/11 x64 |
+| Linux / macOS | Paquetes `.deb`, `.tar.gz` y `.dmg` (Apple Silicon) generados y probados en GitHub Actions; sin atajos globales y, en macOS, sin audio del sistema |
 
 ```
 Selección en el navegador → Botón X (Enviar / Consultar) → Puente local (FastAPI)
