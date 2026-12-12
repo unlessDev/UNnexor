@@ -6,6 +6,36 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Cambios
+- **Una sola ventana para trabajar**: el copiloto en tiempo real (asistencia
+  en conversación y traducción en vivo) ya no abre otra ventana ni un panel
+  flotante. Se inicia con el botón 🎧 de la ventana principal; arriba aparece
+  una franja con el estado, lo que se está escuchando y los botones
+  Pausar/Finalizar, y las sugerencias y traducciones quedan en el mismo
+  historial que las respuestas del navegador.
+- **Centro de Control**: toda la configuración está en una sola ventana
+  organizada por secciones. Incluye recomendar configuración, modelos,
+  instrucciones del asistente, proveedores de API, escucha y traducción,
+  perfiles, motores de voz, privacidad, ajustes y extensión y soporte. Se abre
+  desde ☰ → «Centro de Control…» o desde la bandeja. El inicio muestra el logo
+  animado de UNnexor, el estado de Ollama y del modelo, y **qué puede hacer el
+  modelo activo** (visión, razonamiento, herramientas) según Ollama.
+- El menú ☰ de la ventana principal quedó reducido a lo esencial y la
+  ventana muestra una tarjeta de bienvenida y la firma «by unlessDev».
+- Los desafíos en pantalla se resuelven con la captura (✂) de la ventana
+  principal; el atajo global de desafío abre esa captura.
+- El instalador figura como publicado por unlessDev.
+
+### Eliminado
+- La ventana separada del copiloto, su panel flotante y la sección
+  «Análisis y resolución de desafíos» (varias regiones, pantalla completa y
+  análisis periódico), que duplicaban la captura de la ventana principal.
+
+### Correcciones
+- Ajustes mostraba la temperatura y el historial en su valor mínimo, y al
+  guardar los dejaba en 0,00 y 2 aunque se hubieran configurado otros
+  valores.
+
 ## [2.1.3] - 2026-12-05
 
 Incluye también los cambios de 2.1.2, que no se publicó por separado.

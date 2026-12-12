@@ -2,15 +2,24 @@
 
 Toda la configuración vive en `local-bridge\.env` (creado desde
 `.env.example`) como valores **base**. Desde la v1.2.0 también se puede
-configurar desde la propia aplicación (menú ☰ del panel), y esos ajustes
+configurar desde la propia aplicación (☰ → Centro de Control), y esos ajustes
 del usuario se guardan en `local-bridge\data\user_settings.json` y
 **prevalecen sobre el .env**. No hay valores hardcodeados en el código:
 cambiar de modelo o puerto se hace editando el archivo o desde la UI.
 
-## Configurar desde la aplicación (v1.2.0)
+## Configurar desde la aplicación
 
-El menú ☰ del panel flotante ofrece:
+Toda la configuración está en el **Centro de Control** (☰ de la ventana
+principal o icono de la bandeja), organizada en secciones:
 
+* **Inicio** — estado de Ollama, modelo activo, **qué puede y qué no puede
+  hacer ese modelo** (texto, visión para capturas, razonamiento) y descargas.
+* **Recomendar configuración** — analiza el equipo y propone un modelo por
+  función.
+* **Instrucciones del asistente** — rol, tono y formato, con plantillas.
+* **Copiloto en tiempo real** — escucha y traducción (audio, modo de
+  escucha, idiomas, atajos), perfiles y documentos, motores de voz y
+  privacidad (ver [`docs/COPILOT.md`](COPILOT.md)).
 * **Modelos de IA** — selector con semáforo 🟢🟡🟠🔴 según tu hardware
   (ver [`docs/MODELS_CATALOG.md`](MODELS_CATALOG.md)). Instalados y
   catálogo sugerido; los 🔴 están deshabilitados; descargar uno nuevo
@@ -19,11 +28,10 @@ El menú ☰ del panel flotante ofrece:
   keyring del sistema (ver [`docs/PROVIDERS.md`](PROVIDERS.md)).
 * **Ajustes** — pestañas Modelo / Ventana / Ollama / Avanzado (y captura):
   edita los mismos valores del .env con validación y aplicación en vivo.
-* **Emparejar extensión** — genera el código de 6 dígitos que la página
+* **Extensión y soporte** — genera el código de 6 dígitos que la página
   de opciones de la extensión usa para obtener su token (sin copiar
-  tokens a mano).
-* **Asistente de inicio** y **Exportar diagnóstico** — reabre el asistente
-  de primer uso o genera un ZIP saneado para soporte (ver más abajo).
+  tokens a mano), reabre el asistente de primer uso, exporta un ZIP
+  saneado para soporte (ver más abajo) y muestra la consola del puente.
 
 Los ajustes desde la UI se aplican **en caliente** cuando es posible
 (modelo, prompt, temperatura, keep_alive, opacidad, always-on-top,
@@ -51,7 +59,7 @@ del usuario y vuelve a los valores del `.env`.
 |---|---|---|
 | `OLLAMA_HOST` | `http://127.0.0.1:11434` | Dirección de la API local de Ollama. |
 | `OLLAMA_MODEL` | `llama3` | Modelo a usar. **Cámbialo aquí, no en el código.** Ejemplos: `llama3`, `llama3.1`, `mistral`, `qwen2.5-coder`, `CyberCrew/notmythos-8b` (8B, 128K contexto, poco propenso a rechazar consultas académicas legítimas). |
-| `OLLAMA_SYSTEM_PROMPT` | *(instrucciones generales de UNnexor)* | **Se edita en la aplicación: menú ☰ → Instrucciones del asistente** (con plantillas; se aplica en caliente y tiene prioridad sobre el `.env`). Opcionalmente puede fijarse aquí como valor multilínea entre comillas dobles. |
+| `OLLAMA_SYSTEM_PROMPT` | *(instrucciones generales de UNnexor)* | **Se edita en la aplicación: Centro de Control → Instrucciones del asistente** (con plantillas; se aplica en caliente y tiene prioridad sobre el `.env`). Opcionalmente puede fijarse aquí como valor multilínea entre comillas dobles. |
 | `OLLAMA_TEMPERATURE` | `0.7` | 0.0–2.0. Déjalo vacío para usar el valor por defecto del modelo. Con NotMythos se recomienda `0.35` (salida técnica estable). |
 | `OLLAMA_EXTRA_OPTIONS` | *(vacío)* | Parámetros extra del `/api/chat` de Ollama en JSON: `{"top_p":0.9,"top_k":40,"repeat_penalty":1.15,"num_ctx":8192,"num_predict":4096}` (top_* y repeat_penalty de la ficha de NotMythos; `num_predict` ampliado para respuestas largas de examen). |
 | `OLLAMA_KEEP_ALIVE` | `5m` | Cuánto tiempo Ollama mantiene el modelo cargado (`5m`, `1h`, `-1`...). |
@@ -69,7 +77,7 @@ del usuario y vuelve a los valores del `.env`.
 | Variable | Por defecto | Descripción |
 |---|---|---|
 | `WINDOW_WIDTH` / `WINDOW_HEIGHT` | `480` / `600` | Tamaño inicial (y de restauración si no hay geometría guardada). |
-| `WINDOW_OPACITY` | `95` | Opacidad inicial (40–100). También editable desde el menú ☰. |
+| `WINDOW_OPACITY` | `95` | Opacidad inicial (40–100). También editable desde el menú ☰ (Opacidad). |
 | `ALWAYS_ON_TOP` | `1` | Iniciar siempre visible sobre las demás ventanas (conmutable con 📌). |
 | `HOVER_SCROLL_HOOK` | `1` | Hook Win32 de bajo nivel que garantiza el hover scroll aunque el ajuste del sistema esté desactivado. |
 
@@ -173,7 +181,7 @@ remoto con un modelo de visión (y solo hacia ese proveedor).
 ## Asistente de primer inicio (escritorio)
 
 En el primer arranque real, el panel abre un asistente modal de tres pasos
-(se puede reabrir desde **☰ → Asistente de inicio**):
+(se puede reabrir desde **Centro de Control → Extensión y soporte**):
 
 1. **Bienvenida y privacidad** — qué hace UNnexor y qué datos salen del
    equipo (por defecto, solo hacia Ollama en `127.0.0.1`).
@@ -189,7 +197,7 @@ el `.env`, no descarga modelos y no envía datos a terceros.
 
 ## Exportar diagnóstico (soporte)
 
-**☰ → Exportar diagnóstico…** genera un ZIP (por ejemplo
+**Centro de Control → Extensión y soporte → Exportar…** genera un ZIP (por ejemplo
 `UNnexor-diagnostico-20261124-1030.zip`) con `LEEME.txt`,
 `resumen.json`, `diagnostico.txt` y `logs/bridge.log*` si existen. La
 recogida de estado de Ollama y la lectura de logs ocurren en segundo plano;
@@ -211,7 +219,7 @@ la interfaz sigue respondiendo.
 La página de opciones es un asistente de 4 pasos:
 
 1. **Bienvenida** — cómo funciona UNnexor.
-2. **Conectar** — pega el código de 6 dígitos del panel (☰ → Emparejar
+2. **Conectar** — pega el código de 6 dígitos de UNnexor (Centro de Control → Emparejar
    extensión). La extensión obtiene su token por `POST /api/pair/confirm`
    (el código vale 10 minutos y un solo uso). Abajo queda un panel
    colapsado **manual avanzado** para pegar URL + token a mano (como en
@@ -224,12 +232,12 @@ La página de opciones es un asistente de 4 pasos:
    `chrome.storage.onChanged`).
 
 La configuración técnica (modelo, temperatura, prompt...) **no se edita
-aquí**: la fuente única es la aplicación de escritorio (menú ☰), para
+aquí**: la fuente única es la aplicación de escritorio (Centro de Control), para
 no duplicar valores.
 
 ## Cambiar de modelo
 
-**Desde la aplicación (recomendado):** menú ☰ → **Centro de control** →
+**Desde la aplicación (recomendado):** menú ☰ → **Centro de Control** →
 **Modelos de IA**. Pulsa **Descargar** en un modelo compatible (se pide
 confirmación con el tamaño; el progreso es real y la descarga continúa
 aunque cierres la ventana) y después **Seleccionar**. O bien **Recomendar

@@ -39,7 +39,8 @@ def test_tray_toggles_panel(qapp):
     window.show()
     tray = AppTray(window, app_icon())
     texts = [a.text() for a in tray.contextMenu().actions() if a.text()]
-    assert "Salir de UNnexor" in texts and "Copiloto en tiempo real" in texts
+    assert "Salir de UNnexor" in texts and "Centro de Control" in texts
+    assert "Copiloto en tiempo real…" in texts
     tray.toggle_panel()
     assert window.isMinimized()
     tray.toggle_panel()

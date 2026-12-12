@@ -31,7 +31,7 @@ Puedes ejecutar `scripts\check_environment.ps1` para un diagnóstico completo.
    release.
 2. Instala [Ollama](https://ollama.com/download) si aún no lo tienes
    (UNnexor lo iniciará cuando lo necesite).
-3. Abre **UNnexor** desde el menú Inicio; usa **☰ → Centro de control → Recomendar
+3. Abre **UNnexor** desde el menú Inicio; usa **☰ → Centro de Control → Recomendar
    configuración** → **Aplicar**: propone modelos adecuados a tu equipo y,
    si lo autorizas, los descarga e instala con progreso real.
 4. Carga la extensión (sección 4) y emparéjala con el código de 6 dígitos.
@@ -157,8 +157,8 @@ Idéntico a Chrome con `brave://extensions`.
 
 ### Conectar la extensión con el puente
 
-1. En UNnexor: menú ☰ → **Extensión y soporte → Emparejar la
-   extensión**. Aparece un código de 6 dígitos.
+1. En UNnexor: menú ☰ → **Centro de Control → Extensión y soporte →
+   Generar código…**. Aparece un código de 6 dígitos.
 2. Clic derecho en el icono de UNnexor del navegador → **Opciones** e
    introduce ese código. La extensión recibe el token y UNnexor registra y
    autoriza automáticamente el ID de la extensión.
@@ -173,14 +173,18 @@ manual avanzada».)
 1. Selecciona texto en cualquier página web.
 2. Pulsa el botón ✦ que aparece sobre el inicio de la selección.
 3. El toast confirma el envío y la respuesta aparece progresivamente en el
-   panel flotante (sin perder el foco del navegador).
-4. Rueda del ratón sobre el panel → desplazamiento sin clic.
-5. Botones del panel: 📌 siempre visible · ⧉ copiar · ⟲ nueva conversación ·
-   ☰ menú (centro de control, opacidad…) · — minimizar · ✕ cerrar.
-6. En el primer arranque, el panel abre el **asistente de inicio**:
-   privacidad, comprobación de Ollama/modelo y código de emparejamiento.
-   Se puede reabrir desde `☰ → Asistente de inicio`.
-7. Si algo falla, `☰ → Exportar diagnóstico…` guarda un ZIP saneado para
+   ventana principal de UNnexor (sin perder el foco del navegador).
+4. Rueda del ratón sobre la ventana → desplazamiento sin clic.
+5. Botones de la ventana: 📌 siempre visible · ⧉ copiar · ⟲ nueva
+   conversación · ✂ capturar una región · 🎧 copiloto en tiempo real ·
+   ☰ menú (Centro de Control, opacidad…) · — minimizar · ✕ cerrar.
+6. Toda la configuración (modelos, instrucciones, proveedores, copiloto,
+   ajustes, extensión) está en **☰ → Centro de Control**.
+7. En el primer arranque se abre el **asistente de inicio**: privacidad,
+   comprobación de Ollama/modelo y código de emparejamiento. Se puede
+   reabrir desde `Centro de Control → Extensión y soporte`.
+8. Si algo falla, `Centro de Control → Extensión y soporte → Exportar
+   diagnóstico…` guarda un ZIP saneado para
    soporte (sin token, claves, `.env`, historial ni capturas). Revisa su
    contenido antes de compartirlo.
 

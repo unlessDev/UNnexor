@@ -46,7 +46,8 @@ def test_unsupported_format_is_rejected(tmp_path):
 def test_profile_page_screens_files(window, monkeypatch):  # noqa: F811
     from PySide6.QtWidgets import QLabel, QMessageBox
 
-    page = window.profiles
+    window.open_control_center("profiles")
+    page = window._control_center.profiles_page
     help_texts = [w.text() for w in page.findChildren(QLabel)]
     assert any("Markdown (.md) o texto plano (.txt)" in t for t in help_texts)
     assert any("no aprende" in t for t in help_texts)

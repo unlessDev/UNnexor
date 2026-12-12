@@ -165,11 +165,34 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }
 QScrollBar:horizontal { height: 0; }
 #footer {
-    color: #8a93a5;
-    font-size: 11px;
-    padding: 4px 12px 6px;
     background: #101218;
     border-top: 1px solid #1d212b;
+}
+#footerText {
+    color: #8a93a5;
+    font-size: 11px;
+}
+#byline {
+    color: #5f6779;
+    font-size: 10px;
+}
+#welcomeCard {
+    background: #151820;
+    border: 1px solid #262b36;
+    border-radius: 10px;
+}
+#welcomeName {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+#welcomeBy {
+    color: #8a93a5;
+    font-size: 11px;
+}
+#welcomeTip {
+    color: #c3c8d4;
+    font-size: 12px;
 }
 QSlider::groove:horizontal {
     height: 4px; background: #262b36; border-radius: 2px;

@@ -93,7 +93,7 @@ def write_version_file(version: str, target: Path) -> Path:
                     StringTable(
                         "040904B0",
                         [
-                            StringStruct("CompanyName", "UnlessDev"),
+                            StringStruct("CompanyName", "unlessDev"),
                             StringStruct(
                                 "FileDescription",
                                 "UNnexor AI Bridge - asistente local de IA",

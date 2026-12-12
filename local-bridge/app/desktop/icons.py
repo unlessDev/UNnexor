@@ -54,6 +54,12 @@ PATHS: dict[str, str] = {
     "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     "shield": '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
     "quit": '<path d="M12 3v9"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/>',
+    "instructions": '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/>'
+    '<path d="M9 12h7M9 16h5"/>',
+    "wave": '<path d="M3 12h2M7 8v8M11 5v14M15 8v8M19 11v2"/>',
+    "headphones": '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/>'
+    '<rect x="3" y="14" width="4" height="6" rx="1.5"/>'
+    '<rect x="17" y="14" width="4" height="6" rx="1.5"/>',
 }
 
 
