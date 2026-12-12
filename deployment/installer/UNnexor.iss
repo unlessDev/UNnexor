@@ -2,7 +2,7 @@
 ;
 ; Compilar con:
 ;   "C:\Users\<usuario>\AppData\Local\Programs\Inno Setup 6\ISCC.exe" ^
-;       /DMyAppVersion=2.1.3 deployment\installer\UNnexor.iss
+;       /DMyAppVersion=2.2.0 deployment\installer\UNnexor.iss
 ;
 ; O, preferiblemente, con deployment\installer\build.py, que valida el
 ; ejecutable, compila, prueba la instalación y genera SHA-256 e informe.
@@ -15,7 +15,7 @@
 ; conservan al desinstalar salvo que el usuario elija la limpieza completa.
 
 #ifndef MyAppVersion
-  #define MyAppVersion "2.1.3"
+  #define MyAppVersion "2.2.0"
 #endif
 #define MyAppName "UNnexor"
 #define MyAppExeName "UNnexor.exe"
@@ -25,7 +25,7 @@ AppId={{753e940c-269a-459a-9a09-1ff607161317}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
-AppPublisher=UnlessDev
+AppPublisher=unlessDev
 DefaultDirName={localappdata}\Programs\UNnexor
 DefaultGroupName={#MyAppName}
 ; Tras el cambio de nombre (Extdator -> UNnexor) el grupo del menú Inicio
@@ -47,7 +47,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
 SetupLogging=yes
-VersionInfoCompany=UnlessDev
+VersionInfoCompany=unlessDev
 VersionInfoDescription=Instalador de UNnexor
 VersionInfoProductName=UNnexor
 VersionInfoProductVersion={#MyAppVersion}

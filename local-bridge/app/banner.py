@@ -81,7 +81,7 @@ _LETTERS = {
 }
 _WORD = "UNnexor"
 _SUBTITLE = "A I   B R I D G E"
-_BYLINE = "by UnlessDev"
+_BYLINE = "by unlessDev"
 
 # Degradado de la X: cian → azul → violeta → magenta.
 _STOPS = [
@@ -215,7 +215,7 @@ def print_banner(stream: TextIO | None = None, title: bool = True) -> None:
         out.flush()
     except UnicodeEncodeError:
         # Consola con página de códigos sin los caracteres de caja.
-        out.write(f"\n  UNnexor · AI BRIDGE · by UnlessDev · v{__version__}\n\n")
+        out.write(f"\n  UNnexor · AI BRIDGE · by unlessDev · v{__version__}\n\n")
         out.flush()
 
 

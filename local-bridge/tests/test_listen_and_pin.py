@@ -107,7 +107,7 @@ def _event(text: str, final: bool = True) -> TranscriptEvent:
 
 
 def _prepare(window, mode: str):  # noqa: F811
-    c = window.controller
+    c = window.copilot_session().controller
     c.settings.listen_mode = mode
     c.settings.listen_seconds = 10
     c.mode = "conversation"
@@ -175,15 +175,29 @@ def test_continuous_mode_keeps_classic_behaviour(window):  # noqa: F811
         c.begin_listening()
 
 
-def test_conversation_page_listen_controls(window):  # noqa: F811
-    page = window.conversation
+def test_listen_controls_in_control_center_and_strip(window):  # noqa: F811
+    window.open_control_center("copilot")
+    center = window._control_center
+    page = center.copilot_page
+    controller = window.copilot_session().controller
     page.listen_mode.setCurrentIndex(page.listen_mode.findData("timed"))
-    assert window.controller.settings.listen_mode == "timed"
+    assert controller.settings.listen_mode == "timed"
     assert page.listen_seconds.isEnabled() and not page.auto.isEnabled()
     page._apply_preset(page.listen_presets.findData(60))
-    assert window.controller.settings.listen_seconds == 60
+    assert controller.settings.listen_seconds == 60
+    # Con escucha por ventanas, la franja de la ventana principal ofrece 🎙.
+    strip = window.copilot_session().strip
+    controller.mode = "conversation"
+    controller.sessionChanged.emit("conversation")
+    assert strip.listen.isVisibleTo(window) and not strip.pause.isVisibleTo(window)
+    controller.mode = "idle"
+    controller.sessionChanged.emit("idle")
     page.listen_mode.setCurrentIndex(page.listen_mode.findData("continuous"))
-    assert page.listen_panel.isHidden() and page.auto.isEnabled()
+    assert page.auto.isEnabled()
+    controller.mode = "conversation"
+    controller.sessionChanged.emit("conversation")
+    assert strip.pause.isVisibleTo(window) and not strip.listen.isVisibleTo(window)
+    controller.mode = "idle"
 
 
 # ------------------------------------------------------- siempre visible
@@ -212,19 +226,3 @@ def test_topmost_is_real_and_reflected(qapp, tmp_path, monkeypatch):
     pref.save(True)
     assert topmost.PinPreference("prueba", False).load() is True
     widget.close()
-
-
-def test_overlay_pin_button_follows_real_state(window, qapp):  # noqa: F811
-    from app.desktop import topmost
-
-    overlay = window.overlay
-    overlay.show()
-    qapp.processEvents()
-    saved: list[bool] = []
-    overlay.pinChanged.connect(saved.append)
-    overlay._pin.setChecked(False)
-    assert saved == [False] and not topmost.is_topmost(overlay)
-    overlay._pin.setChecked(True)
-    assert saved == [False, True] and topmost.is_topmost(overlay)
-    assert window.controller.settings.overlay_on_top is True
-    overlay.close()

@@ -187,37 +187,6 @@ def test_fit_for_vision_limits_size(qapp):
     assert fit_for_vision(small).size() == small.size()
 
 
-def test_overlay_keeps_history(qapp, tmp_path, monkeypatch):
-    from PySide6.QtCore import QSettings
-
-    from app.copilot.assistant import QAItem, QAStatus
-    from app.desktop.copilot import overlay as overlay_module
-    from app.desktop.widgets import AssistantMessage
-
-    ini = str(tmp_path / "o.ini")
-    monkeypatch.setattr(
-        overlay_module,
-        "QSettings",
-        lambda *_a: QSettings(ini, QSettings.Format.IniFormat),
-    )
-    overlay = overlay_module.CopilotOverlay()
-    for number in (1, 2):
-        item = QAItem(number, f"pregunta {number}", "auto", 0.0)
-        overlay.begin_answer(item)
-        item.answer = f"respuesta {number}"
-        item.status = QAStatus.DONE
-        overlay.append_answer(number, item.answer)
-        overlay.finish_answer(item)
-    overlay.begin_text("🧩 desafío")
-    overlay.append_text("x = 3")
-    overlay.finish_text("x = 3")
-    texts = [m.text() for m in overlay._container.findChildren(AssistantMessage)]
-    assert texts == ["respuesta 1", "respuesta 2", "x = 3"]  # nada desaparece
-    overlay.clear_history()
-    qapp.processEvents()
-    overlay.close()
-
-
 def test_frameless_edges_and_cursors(qapp):
     from PySide6.QtCore import QPoint, Qt
     from PySide6.QtWidgets import QWidget

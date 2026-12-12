@@ -134,7 +134,7 @@ Write-Host " 1. Ejecuta  scripts\start.ps1  para arrancar el puente y el panel f
 Write-Host " 2. Carga la extensión:  chrome://extensions  (o brave://extensions, edge://extensions)"
 Write-Host "    → activa 'Modo de desarrollador' → 'Cargar descomprimida' → selecciona"
 Write-Host "    la carpeta: $root\browser-extension"
-Write-Host " 3. Empareja: en el panel, menú ☰ → 'Extensión y soporte' → 'Emparejar la extensión…'"
+Write-Host " 3. Empareja: en UNnexor, ☰ → 'Centro de Control' → 'Extensión y soporte' → 'Generar código…'"
 Write-Host "    y escribe el código de 6 dígitos en las opciones de la extensión → 'Conectar'."
 Write-Host "    UNnexor entrega el token y autoriza el ID de la extensión automáticamente:"
 Write-Host "    no hace falta editar el .env."

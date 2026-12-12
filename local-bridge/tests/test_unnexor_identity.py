@@ -170,7 +170,7 @@ def test_server_rejects_too_long_question():
 def test_banner_plain_and_color():
     plain = render(color=False)
     assert "\x1b[" not in plain
-    assert "A I   B R I D G E" in plain and "by UnlessDev" in plain
+    assert "A I   B R I D G E" in plain and "by unlessDev" in plain
     colored = render(color=True)
     assert "\x1b[38;2;" in colored and "\x1b[0m" in colored
 
