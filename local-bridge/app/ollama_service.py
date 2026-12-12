@@ -42,7 +42,7 @@ class OllamaStartup:
 
 
 def find_executable() -> str:
-    """Ruta de ``ollama.exe`` (PATH o instalación por usuario) o ``""``."""
+    """Ruta del ejecutable de Ollama (PATH o instalación habitual) o ``""``."""
     found = shutil.which("ollama")
     if found:
         return found
@@ -54,9 +54,18 @@ def find_executable() -> str:
             / "Ollama"
             / "ollama.exe",
         ]
-        for candidate in candidates:
-            if candidate.is_file():
-                return str(candidate)
+    elif sys.platform == "darwin":
+        # Las apps abiertas desde Finder no heredan el PATH de la terminal.
+        candidates = [
+            Path("/Applications/Ollama.app/Contents/Resources/ollama"),
+            Path("/opt/homebrew/bin/ollama"),
+            Path("/usr/local/bin/ollama"),
+        ]
+    else:
+        candidates = [Path("/usr/local/bin/ollama"), Path("/usr/bin/ollama")]
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
     return ""
 
 

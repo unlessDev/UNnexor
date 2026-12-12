@@ -44,10 +44,23 @@ def is_frozen() -> bool:
 
 
 def local_appdata() -> Path:
-    raw = os.environ.get("LOCALAPPDATA")
-    if raw:
+    """Carpeta de datos por usuario del sistema.
+
+    * Windows: ``%LOCALAPPDATA%``.
+    * macOS: ``~/Library/Application Support``.
+    * Linux: ``$XDG_DATA_HOME`` o ``~/.local/share``.
+    """
+    if sys.platform == "win32":
+        raw = os.environ.get("LOCALAPPDATA")
+        if raw:
+            return Path(raw)
+        return Path.home() / "AppData" / "Local"
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support"
+    raw = os.environ.get("XDG_DATA_HOME", "").strip()
+    if raw and Path(raw).is_absolute():
         return Path(raw)
-    return Path.home() / "AppData" / "Local"
+    return Path.home() / ".local" / "share"
 
 
 # Alias privado conservado para el código existente.
@@ -55,7 +68,7 @@ _local_appdata = local_appdata
 
 
 def app_data_root() -> Path:
-    """``%LOCALAPPDATA%\\UNnexor`` (con o sin ejecutable empaquetado)."""
+    """``%LOCALAPPDATA%\\UNnexor`` (o su equivalente en macOS y Linux)."""
     return local_appdata() / APP_DIR_NAME
 
 

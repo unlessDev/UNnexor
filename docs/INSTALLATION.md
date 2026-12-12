@@ -7,7 +7,7 @@
 
 | Componente | Versión mínima | Comprobación |
 |---|---|---|
-| Windows | 10 / 11 de 64 bits | — |
+| Sistema | Windows 10/11 x64 · Linux x86_64 (glibc 2.35+: Ubuntu 22.04+, Debian 12+) · macOS 12+ en Apple Silicon | — |
 | Python | 3.10+ (solo desarrollo) | `python --version` |
 | Ollama | cualquier versión con API HTTP (0.1.x+) | `ollama --version` |
 | Un modelo en Ollama | p. ej. `llama3` | `ollama list` |
@@ -22,7 +22,7 @@ Puedes ejecutar `scripts\check_environment.ps1` para un diagnóstico completo.
 > Windows 10/11 de 64 bits · no requiere administrador · ~85 MB.
 > Otras descargas (ZIP portable, SHA-256, SBOM):
 > [última versión](https://github.com/unlessDev/UNnexor/releases/latest).
-> macOS y Linux: próximamente.
+> ¿Linux o macOS? Ver [Linux](#linux) y [macOS](#macos) más abajo.
 
 1. Descarga y ejecuta el instalador. Como todavía no está firmado
    digitalmente, Windows SmartScreen puede avisar: pulsa **Más información →
@@ -35,6 +35,67 @@ Puedes ejecutar `scripts\check_environment.ps1` para un diagnóstico completo.
    configuración** → **Aplicar**: propone modelos adecuados a tu equipo y,
    si lo autorizas, los descarga e instala con progreso real.
 4. Carga la extensión (sección 4) y emparéjala con el código de 6 dígitos.
+
+## Linux
+
+> **[⬇ Paquete `.deb`](https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-Linux-x64.deb)**
+> (Debian, Ubuntu, Mint, Pop!_OS…) ·
+> **[⬇ `.tar.gz` para cualquier distribución](https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-Linux-x64.tar.gz)**
+
+**Con el `.deb`** (se instala en `/opt/unnexor` y en el menú de aplicaciones):
+
+```bash
+sudo apt install ./UNnexor-Linux-x64.deb
+unnexor            # o ábrelo desde el menú
+sudo apt remove unnexor   # para desinstalar
+```
+
+**Con el `.tar.gz`** (por usuario, sin sudo, en `~/.local`):
+
+```bash
+tar xzf UNnexor-Linux-x64.tar.gz
+cd UNnexor-*-linux-x86_64
+./install.sh       # ./uninstall.sh para quitarlo (--purge borra tus datos)
+```
+
+Instala Ollama con `curl -fsSL https://ollama.com/install.sh | sh`. Tus datos
+quedan en `~/.local/share/UNnexor`.
+
+Limitaciones en Linux:
+
+* Los atajos de teclado globales del copiloto no están disponibles; usa el
+  botón 🎧 de la ventana principal.
+* En sesiones Wayland puras la captura de pantalla puede salir en negro:
+  inicia la sesión con X11 o abre UNnexor con `QT_QPA_PLATFORM=xcb unnexor`.
+* El audio del sistema se escucha a través de PulseAudio o PipeWire
+  (fuente «monitor»).
+
+## macOS
+
+> **[⬇ UNnexor para macOS — `.dmg` (Apple Silicon)](https://github.com/unlessDev/UNnexor/releases/latest/download/UNnexor-macOS-arm64.dmg)**
+>
+> macOS 12 o posterior en Mac con chip M1 o más nuevo.
+
+1. Abre el `.dmg` y arrastra **UNnexor** a **Aplicaciones**.
+2. La primera vez, en Aplicaciones haz **clic derecho → Abrir** y confirma.
+   UNnexor aún no está firmado por Apple, por eso macOS lo pregunta. Si dice
+   que la app «está dañada», ejecuta
+   `xattr -dr com.apple.quarantine /Applications/UNnexor.app`.
+3. Instala [Ollama para Mac](https://ollama.com/download/mac).
+4. Acepta los permisos cuando los pida: **Micrófono** (copiloto) y
+   **Grabación de pantalla** (captura de ejercicios, en Ajustes del Sistema →
+   Privacidad y seguridad).
+
+Tus datos quedan en `~/Library/Application Support/UNnexor`.
+
+Limitaciones en macOS:
+
+* macOS no permite grabar el audio del sistema sin un controlador adicional
+  (por ejemplo, BlackHole): el copiloto escucha el micrófono.
+* Los atajos de teclado globales del copiloto no están disponibles.
+
+Los paquetes de Linux y macOS se generan y prueban en GitHub Actions con
+`deployment/unix/build.py` (workflow «Instaladores Linux y macOS»).
 
 ## Generar el instalador desde el código
 
