@@ -124,12 +124,14 @@ asistente se editan en la app (`app/desktop/prompt_dialog.py`) y el
 propietario. UNnexor 2.1.0 quedó instalado en este equipo
 (`%LOCALAPPDATA%\Programs\UNnexor`, acceso en el escritorio).
 
-Pruebas: **540 aprobadas, 1 omitida**; ruff, black y mypy limpios.
+Pruebas: **548 aprobadas, 1 omitida**; ruff, black y mypy limpios.
 
 ## 7. Pendiente
 
-1. (Hecho) 2.1.0, 2.1.1 y 2.1.3 publicadas con autorización del propietario
-   (la 2.1.2 no se publicó por separado: sus cambios van en la 2.1.3).
+1. (Hecho) 2.1.0, 2.1.1, 2.1.3 y 2.2.0 publicadas con autorización del
+   propietario (la 2.1.2 no se publicó por separado: sus cambios van en la
+   2.1.3). La 2.2.0 unifica la interfaz (ventana principal + Centro de
+   Control) y suma instaladores de Linux y macOS.
    `main` y `develop` están protegidas (ver CONTRIBUTING.md): todo cambio
    entra por PR con la CI en verde; el administrador puede saltarse las
    reglas solo en emergencias.
@@ -141,8 +143,10 @@ Pruebas: **540 aprobadas, 1 omitida**; ruff, black y mypy limpios.
    de un modelo grande.
 4. Prueba en un **equipo limpio** (no realizada: todo se validó en el equipo
    de desarrollo con directorios temporales).
-5. Versiones para **macOS y Linux** (captura WASAPI, atajos y «siempre
-   visible» son solo de Windows).
+5. (Hecho en 2.2.0) Paquetes de **Linux** (`.deb`, `.tar.gz`) y **macOS**
+   (`.dmg` Apple Silicon, sin firma de Apple), generados y probados en CI.
+   Pendiente: probarlos en equipos reales, atajos globales y «siempre
+   visible» fuera de Windows, firma y notarización de Apple.
 6. Firma Authenticode del instalador (evita el aviso de SmartScreen).
 7. Publicación en Chrome Web Store / Edge Add-ons (cuentas de desarrollador y
    URL pública de la política de privacidad).
