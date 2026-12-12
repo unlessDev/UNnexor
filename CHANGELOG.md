@@ -6,6 +6,18 @@ usa [Semantic Versioning](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-12
+
+### Nuevo
+- **Instaladores para Linux y macOS**: paquete `.deb` (Debian, Ubuntu y
+  derivadas) y `.tar.gz` con `install.sh` para cualquier distribución
+  (x86_64), y `.dmg` para macOS en Apple Silicon. Se generan, instalan y
+  prueban en GitHub Actions. En Linux y macOS no hay atajos globales del
+  copiloto y en macOS el copiloto escucha solo el micrófono.
+- Los datos se guardan en la carpeta propia de cada sistema
+  (`~/.local/share/UNnexor` en Linux, `~/Library/Application Support/UNnexor`
+  en macOS) y UNnexor encuentra Ollama en sus rutas habituales.
+
 ### Cambios
 - **Una sola ventana para trabajar**: el copiloto en tiempo real (asistencia
   en conversación y traducción en vivo) ya no abre otra ventana ni un panel

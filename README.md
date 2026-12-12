@@ -83,8 +83,8 @@ sigue los pasos de [docs/INSTALLATION.md](docs/INSTALLATION.md#linux)
 | Extensión MV3 | Funcional; paquete de tienda generado y validado localmente |
 | Puente local + panel | Funcional; ejecutable one-folder generado y validado |
 | Copiloto en tiempo real | Funcional (conversación con escucha continua/temporizada/manual y traducción) dentro de la ventana principal; incluido en el ejecutable |
-| Pruebas | `540 passed, 1 skipped` (2026-12-05, versión 2.1.3) |
-| Instalador Windows | **v2.1.3 publicado** en [Releases](https://github.com/unlessDev/UNnexor/releases/latest) (Inno Setup, por usuario, sin firma Authenticode) |
+| Pruebas | `548 passed, 1 skipped` (2026-12-12, versión 2.2.0) |
+| Instalador Windows | **v2.2.0 publicado** en [Releases](https://github.com/unlessDev/UNnexor/releases/latest) (Inno Setup, por usuario, sin firma Authenticode) |
 | Publicación en tiendas | No iniciada; requiere cuentas de desarrollador y URL pública de privacidad |
 | Licencia | **Apache-2.0** ([LICENSE](LICENSE)) |
 | Linux / macOS | Paquetes `.deb`, `.tar.gz` y `.dmg` (Apple Silicon) generados y probados en GitHub Actions; sin atajos globales y, en macOS, sin audio del sistema |
