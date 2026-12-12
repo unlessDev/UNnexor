@@ -922,7 +922,15 @@ class SettingsDialog(QDialog):
 
     settingsChanged = Signal(dict)  # cambios validados → los aplica el panel
 
-    def __init__(self, cfg: Config, parent: Optional[QWidget] = None) -> None:
+    def __init__(
+        self,
+        cfg: Config,
+        parent: Optional[QWidget] = None,
+        *,
+        manage_model: bool = True,
+    ) -> None:
+        """``manage_model=False``: sin «Modelo activo» ni «Instrucciones»
+        (en el Centro de Control tienen su propia página)."""
         super().__init__(parent)
         self.setWindowTitle("Ajustes — UNnexor")
         fit_to_screen(self, QSize(760, 720), QSize(520, 480), anchor=parent)
@@ -941,6 +949,7 @@ class SettingsDialog(QDialog):
             f" border: 1px solid {BORDER}; }}"
         )
         self._cfg = cfg
+        self._manage_model = manage_model
         self._widgets: Dict[str, QWidget] = {}
 
         tabs = QTabWidget()
@@ -984,6 +993,14 @@ class SettingsDialog(QDialog):
             integer.setSingleStep(int(step))
             integer.setRange(int(min_v), int(max_v))
             widget = integer
+        # Valor vigente (antes la temperatura y el historial se mostraban en
+        # el mínimo y al guardar se pisaban con él).
+        current = getattr(self._cfg, key, None)
+        if isinstance(current, (int, float)) and not isinstance(current, bool):
+            if isinstance(widget, QDoubleSpinBox):
+                widget.setValue(float(current))
+            else:
+                widget.setValue(int(current))
         widget.setSuffix(suffix)
         if spec.get("restart"):
             widget.setToolTip("Requiere reiniciar UNnexor para aplicarse.")
@@ -1011,14 +1028,18 @@ class SettingsDialog(QDialog):
         form = QFormLayout(tab)
         form.setSpacing(8)
 
-        model_combo = QComboBox()
-        model_combo.setEditable(True)
-        model_combo.addItem(self._cfg.ollama_model)
-        self._widgets["ollama_model"] = model_combo
-        form.addRow("Modelo activo", model_combo)
-        hint = QLabel("Los modelos se eligen con el botón 🤖 de la barra de título.")
-        hint.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
-        form.addRow("", hint)
+        if self._manage_model:
+            model_combo = QComboBox()
+            model_combo.setEditable(True)
+            model_combo.addItem(self._cfg.ollama_model)
+            self._widgets["ollama_model"] = model_combo
+            form.addRow("Modelo activo", model_combo)
+            hint = QLabel(
+                "También se elige en Centro de Control → Modelos de IA, con el "
+                "catálogo completo."
+            )
+            hint.setStyleSheet(f"color: {MUTED}; font-size: 10px;")
+            form.addRow("", hint)
 
         temp = self._spin("ollama_temperature", 0.0, 2.0, 0.05, 2)
         form.addRow("Temperatura (0.0–2.0)", temp)
@@ -1039,13 +1060,15 @@ class SettingsDialog(QDialog):
         history = self._spin("max_history_messages", 2, 200)
         form.addRow("Mensajes en historial", history)
 
+        if not self._manage_model:
+            return tab
         prompt = QPlainTextEdit()
         prompt.setPlainText(self._cfg.ollama_system_prompt)
         prompt.setMinimumHeight(120)
         prompt.setStyleSheet("font-family: Consolas, monospace; font-size: 11px;")
         prompt.setToolTip(
             "Cómo quieres que responda el asistente (rol, tono, formato). "
-            "También: menú ☰ → Instrucciones del asistente."
+            "También: Centro de Control → Instrucciones del asistente."
         )
         self._widgets["ollama_system_prompt"] = prompt
         form.addRow("Instrucciones del asistente", prompt)

@@ -52,6 +52,7 @@ from ..settings_store import (
     SettingsValidationError,
     restart_required_for,
 )
+from .brand import AUTHOR
 from .onboarding import (
     ONBOARDING_SEEN_KEY,
     OnboardingDialog,
@@ -65,6 +66,7 @@ from .widgets import (
     SystemNote,
     TitleBar,
     UserMessage,
+    WelcomeCard,
     make_chat_area,
 )
 from .window_manager import HoverScrollHook, NoActivateFilter, apply_noactivate
@@ -72,7 +74,7 @@ from .workers import DiagnosticsWorker, GenerationWorker, OCRWorker, StatusWorke
 
 if TYPE_CHECKING:  # solo para anotaciones: se importan al usarse
     from .control_center import ControlCenter
-    from .copilot.window import CopilotWindow
+    from .copilot.session import CopilotSession
     from .screenshot import RegionSelector
 
 log = logging.getLogger("unnexor.window")
@@ -135,9 +137,7 @@ class BridgeWindow(QMainWindow):
         self._native_filter_installed = False
         # Estado del pie/spinner (debe existir antes de _build_ui).
         self._spinner_frame = 0
-        self._footer_stable = (
-            "UNnexor listo. Selecciona texto en el navegador y pulsa la X."
-        )
+        self._footer_stable = "UNnexor listo."
         self._footer_transient_until = 0.0
         self._footer_transient_text = ""
         self._footer_is_error = False
@@ -148,8 +148,11 @@ class BridgeWindow(QMainWindow):
         # Redimensionado manual: (cursor global, marco inicial, bordes).
         self._resize_origin: Optional[tuple[QPoint, QRect, Qt.Edge]] = None
         self._pending_ocr_instruction: Optional[str] = None
-        # Copiloto en tiempo real (se crea al abrirlo por primera vez).
-        self._copilot_window: Optional[CopilotWindow] = None
+        # Copiloto en tiempo real: vive en esta misma ventana (franja de
+        # sesión + historial) y se crea al usarlo por primera vez.
+        self._copilot: Optional[CopilotSession] = None
+        self._copilot_unavailable = ""
+        self._welcome: Optional[QWidget] = None
         # Centro de control (gestión unificada) y cola común de descargas.
         self._control_center: Optional[ControlCenter] = None
         self._reachable: Optional[bool] = None
@@ -217,17 +220,29 @@ class BridgeWindow(QMainWindow):
         self._titlebar.menuClicked.connect(self._open_menu)
         self._titlebar.modelsClicked.connect(self._open_model_selector)
         self._titlebar.screenshotClicked.connect(self._start_capture)
-        self._titlebar.copilotClicked.connect(self.open_copilot)
+        self._titlebar.copilotClicked.connect(self.open_copilot_menu)
         layout.addWidget(self._titlebar)
+        self._root_layout = layout  # la franja del copiloto va bajo el título
 
         self._chat_scroll, self._chat_container, self._chat_vbox = make_chat_area()
         layout.addWidget(self._chat_scroll, 1)
         self._scroller = ChatScroller(self._chat_scroll.verticalScrollBar(), self)
+        self._show_welcome()
 
+        footer = QWidget()
+        footer.setObjectName("footer")
+        footer_layout = QHBoxLayout(footer)
+        footer_layout.setContentsMargins(12, 4, 10, 6)
+        footer_layout.setSpacing(8)
         self._footer = QLabel(self._footer_stable)
-        self._footer.setObjectName("footer")
+        self._footer.setObjectName("footerText")
         self._footer.setWordWrap(True)
-        layout.addWidget(self._footer)
+        footer_layout.addWidget(self._footer, 1)
+        self._byline = QLabel(f"by <b>{AUTHOR}</b>")
+        self._byline.setObjectName("byline")
+        self._byline.setToolTip(f"UNnexor AI Bridge · desarrollado por {AUTHOR}")
+        footer_layout.addWidget(self._byline, 0, Qt.AlignmentFlag.AlignBottom)
+        layout.addWidget(footer)
 
         self.setCentralWidget(central)
         self.setStyleSheet(APP_QSS)
@@ -322,9 +337,9 @@ class BridgeWindow(QMainWindow):
         from .downloads import DownloadManager
 
         DownloadManager.reset_instance()
-        if self._copilot_window is not None:
-            self._copilot_window.shutdown()
-            self._copilot_window = None
+        if self._copilot is not None:
+            self._copilot.shutdown()
+            self._copilot = None
 
     # ------------------------------------------------------------------ #
     # Persistencia de geometría
@@ -443,7 +458,47 @@ class BridgeWindow(QMainWindow):
     # Slots de streaming
     # ------------------------------------------------------------------ #
     def _insert_message(self, widget: QWidget) -> None:
+        self._hide_welcome()
         self._chat_vbox.insertWidget(self._chat_vbox.count() - 1, widget)
+
+    def _show_welcome(self) -> None:
+        """Bienvenida con la marca mientras el historial está vacío."""
+        if self._welcome is None:
+            self._welcome = WelcomeCard(AUTHOR)
+            self._chat_vbox.insertWidget(0, self._welcome)
+
+    def _hide_welcome(self) -> None:
+        if self._welcome is not None:
+            self._chat_vbox.removeWidget(self._welcome)
+            self._welcome.hide()
+            self._welcome.deleteLater()
+            self._welcome = None
+
+    def has_welcome(self) -> bool:
+        return self._welcome is not None
+
+    # API que usa el copiloto (copilot/session.py) para escribir aquí.
+    def add_chat_widget(self, widget: QWidget) -> None:
+        self._insert_message(widget)
+        self._scroller.ensure_bottom()
+
+    def chat_follow(self) -> None:
+        self._scroller.ensure_bottom()
+
+    def notify(self, text: str, error: bool = False, seconds: float = 4.0) -> None:
+        self._set_footer_transient(text, error=error, seconds=seconds)
+
+    def remember_answer(self, text: str) -> None:
+        """La última respuesta (del navegador o del copiloto) es la que copia ⧉."""
+        if text.strip():
+            self._last_assistant_text = text
+
+    def start_capture(self) -> None:
+        self._start_capture()
+
+    def show_session_strip(self, visible: bool) -> None:
+        if self._copilot is not None:
+            self._copilot.strip.setVisible(visible)
 
     def _on_query_started(self, text: str) -> None:
         self._insert_message(UserMessage(text))
@@ -489,12 +544,15 @@ class BridgeWindow(QMainWindow):
 
     def _on_cleared(self) -> None:
         self._streaming_widget = None
+        self._welcome = None  # se borra junto con el resto
         while self._chat_vbox.count() > 1:
             item = self._chat_vbox.takeAt(0)
             widget = item.widget() if item is not None else None
             if widget is not None:
                 widget.deleteLater()
         self._last_assistant_text = ""
+        if self._copilot is not None:
+            self._copilot.forget_widgets()
         self._insert_message(SystemNote("— conversación reiniciada —"))
         self._set_footer_transient("Conversación limpia. Historial vacío.", seconds=3)
 
@@ -553,16 +611,8 @@ class BridgeWindow(QMainWindow):
         )
 
     def open_prompt_editor(self, _checked: bool = False) -> None:
-        """Editar las instrucciones del asistente sin tocar archivos."""
-        from .prompt_dialog import PromptDialog
-
-        dialog = PromptDialog(
-            self._cfg.ollama_system_prompt,
-            self.apply_settings,
-            parent=self._control_center or self,
-        )
-        if dialog.exec() and self._control_center is not None:
-            self._control_center.refresh()
+        """Instrucciones del asistente (página del Centro de Control)."""
+        self.open_control_center("prompt")
 
     def system_prompt(self) -> str:
         return self._cfg.ollama_system_prompt
@@ -677,53 +727,26 @@ class BridgeWindow(QMainWindow):
             apply_noactivate(hwnd)
 
     def _open_menu(self) -> None:
-        """Menú ☰ organizado por secciones (antes: lista plana de 14 entradas)."""
+        """Menú ☰: acciones de esta ventana. Toda la configuración está en el
+        Centro de Control (antes el menú repetía cada diálogo)."""
         from . import icons
 
         menu = QMenu(self)
-        menu.setMinimumWidth(300)
+        menu.setMinimumWidth(290)
 
-        def add(section_menu, icon_name, text, slot, shortcut_hint=""):
+        def add(section_menu, icon_name, text, slot):
             action = section_menu.addAction(icons.menu_icon(icon_name), text)
-            if shortcut_hint:
-                action.setToolTip(shortcut_hint)
             action.triggered.connect(slot)
             return action
 
-        add(menu, "home", "Centro de control…", lambda: self.open_control_center())
+        control = add(menu, "settings", "Centro de Control…", lambda: self.open_control_center())
+        bold = control.font()
+        bold.setBold(True)
+        control.setFont(bold)
         menu.addSection("Conversación")
         add(menu, "copy", "Copiar la última respuesta", self._copy_last)
         add(menu, "new", "Nueva conversación", self._clear_conversation)
         add(menu, "stop", "Detener la generación", self._stop_generation)
-
-        menu.addSection("Herramientas")
-        add(menu, "copilot", "Copiloto en tiempo real…", self.open_copilot)
-        add(menu, "capture", "Capturar una región de la pantalla…", self._start_capture)
-
-        menu.addSection("Modelos y configuración")
-        add(menu, "sparkles", "Recomendar configuración…", self.open_recommendations)
-        add(menu, "user", "Instrucciones del asistente…", self.open_prompt_editor)
-        add(
-            menu,
-            "models",
-            "Modelos de IA…",
-            lambda: self.open_control_center("models"),
-        )
-        add(menu, "providers", "Proveedores de API…", self._open_providers)
-        add(menu, "settings", "Ajustes…", lambda: self._open_settings())
-
-        more = menu.addMenu(icons.menu_icon("link"), "Extensión y soporte")
-        add(more, "link", "Emparejar la extensión…", self._open_pairing)
-        add(more, "rocket", "Asistente de inicio…", self._open_onboarding)
-        add(more, "diagnostics", "Exportar diagnóstico…", self._export_diagnostics)
-        console_action = add(
-            more, "terminal", "Consola del puente (registros)", self.toggle_log_console
-        )
-        console_action.setCheckable(True)
-        console_action.setChecked(
-            self._log_console is not None and self._log_console.isVisible()
-        )
-        console_action.setEnabled(self._log_console is not None)
 
         menu.addSection("Ventana")
         pin_action = menu.addAction(icons.menu_icon("pin"), "Siempre visible")
@@ -751,6 +774,81 @@ class BridgeWindow(QMainWindow):
 
         menu.popup(QCursor.pos())
 
+    # ------------------------------------------------------------------ #
+    # Copiloto en tiempo real (en esta misma ventana)
+    # ------------------------------------------------------------------ #
+    def copilot_session(self, create: bool = True) -> Optional[CopilotSession]:
+        """La sesión del copiloto (se crea al usarla por primera vez)."""
+        if self._copilot is None and create and not self._copilot_unavailable:
+            try:
+                from .copilot.session import CopilotSession
+
+                self._copilot = CopilotSession(self._cfg, self)
+            except ImportError as exc:
+                # Edición sin los componentes de audio/voz (p. ej. un build
+                # que no los empaqueta): se informa en lugar de cerrarse.
+                log.exception("El copiloto no está disponible en esta edición")
+                self._copilot_unavailable = str(exc.name or exc)
+                QMessageBox.warning(
+                    self._dialog_parent(),
+                    "Copiloto no disponible",
+                    "Esta instalación no incluye los componentes del copiloto "
+                    f"en tiempo real ({self._copilot_unavailable}). Reinstala la "
+                    "versión completa de UNnexor.",
+                )
+                return None
+            self._copilot.strip.setVisible(False)
+            self._root_layout.insertWidget(1, self._copilot.strip)
+        return self._copilot
+
+    def open_copilot_menu(self, _checked: bool = False) -> None:
+        """Botón 🎧: iniciar, controlar o configurar el copiloto."""
+        from . import icons
+
+        session = self.copilot_session()
+        if session is None:
+            return
+        menu = QMenu(self)
+        menu.setMinimumWidth(300)
+
+        def add(icon_name, text, slot, enabled=True):
+            action = menu.addAction(icons.menu_icon(icon_name), text)
+            action.triggered.connect(lambda _c=False: slot())
+            action.setEnabled(enabled)
+            return action
+
+        menu.addSection("Copiloto en tiempo real")
+        if not session.active:
+            add(
+                "headphones",
+                "Asistencia en conversación",
+                lambda: session.start("conversation"),
+            ).setToolTip("Escucha la conversación y te sugiere qué decir")
+            add(
+                "globe",
+                "Traducción en vivo",
+                lambda: session.start("translation"),
+            ).setToolTip("Transcribe y traduce lo que se dice")
+        else:
+            if session.controller.uses_listen_windows:
+                add("copilot", "Escuchar ahora / terminar", session.controller.toggle_listening)
+            else:
+                paused = session.controller.paused
+                add("stop", "Reanudar el audio" if paused else "Pausar el audio", session.controller.toggle_pause)
+            add("close", "Finalizar la sesión", session.stop)
+        menu.addSection("Más")
+        add("instructions", "Preguntar por escrito…", session.ask)
+        has_translation = session.has_translation()
+        add("diagnostics", "Exportar la traducción…", session.export_translation, has_translation)
+        add("sparkles", "Resumir la traducción", session.summarize_translation, has_translation)
+        menu.addSeparator()
+        add("settings", "Configurar el copiloto…", lambda: self.open_control_center("copilot"))
+        menu.popup(QCursor.pos())
+
+    def open_copilot(self, _checked: bool = False) -> None:
+        """Compatibilidad (bandeja): abre el menú del copiloto."""
+        self.open_copilot_menu()
+
     def _on_opacity_changed(self, value: int) -> None:
         self._apply_opacity(value)
 
@@ -762,12 +860,15 @@ class BridgeWindow(QMainWindow):
     # Selector de modelos / proveedores / ajustes / emparejamiento
     # ------------------------------------------------------------------ #
     def _open_model_selector(self, parent: Optional[QWidget] = None) -> None:
+        if parent is None:  # desde la ventana: página del Centro de Control
+            self.open_control_center("models")
+            return
         from .dialogs import ModelSelectorDialog
 
         dialog = ModelSelectorDialog(
             self._ollama,
             self._cfg.ollama_model,
-            parent=parent or self,
+            parent=parent,
             downloads=self._downloads,
         )
         dialog.modelSelected.connect(self.apply_model)
@@ -789,7 +890,7 @@ class BridgeWindow(QMainWindow):
         self._titlebar.set_model(name)
         self._set_footer_transient(f"Modelo activo: {name} (Ollama local).", seconds=3)
 
-    def _use_remote_provider(self, provider_id: str, model: str) -> None:
+    def use_remote_provider(self, provider_id: str, model: str) -> None:
         """Cambia a un proveedor de API remoto (desde ProvidersDialog)."""
         if not provider_id or not model:
             return
@@ -811,66 +912,35 @@ class BridgeWindow(QMainWindow):
             seconds=4,
         )
 
-    def open_copilot(self, _checked: bool = False) -> None:
-        """Abre (o trae al frente) la ventana del copiloto en tiempo real."""
-        if self._copilot_window is None:
-            try:
-                from .copilot.window import CopilotWindow
-
-                self._copilot_window = CopilotWindow(self._cfg)
-                self._copilot_window.home.recommendRequested.connect(
-                    self.open_recommendations
-                )
-                self._copilot_window.home.full_recommendations = True
-            except ImportError as exc:
-                # Edición sin los componentes de audio/voz (p. ej. un build
-                # que no los empaqueta): se informa en lugar de cerrarse.
-                log.exception("El copiloto no está disponible en esta edición")
-                QMessageBox.warning(
-                    self,
-                    "Copiloto no disponible",
-                    "Esta instalación no incluye los componentes del copiloto "
-                    f"en tiempo real ({exc.name or exc}). Reinstala la versión "
-                    "completa de UNnexor.",
-                )
-                return
-        self._copilot_window.bring_to_front()
+    _use_remote_provider = use_remote_provider  # nombre anterior
 
     def open_recommendations(self, _checked: bool = False) -> None:
-        """Evaluación del equipo y configuración recomendada por función."""
-        from .recommend_dialog import RecommendationDialog
-
-        controller = (
-            self._copilot_window.controller
-            if self._copilot_window is not None
-            else None
-        )
-        dialog = RecommendationDialog(
-            self._cfg,
-            self._ollama,
-            apply_main=self.apply_settings,
-            # Con el copiloto abierto, sus ajustes en memoria son la fuente de
-            # verdad (si no, los sobrescribiría al guardar).
-            copilot_settings=(lambda: controller.settings) if controller else None,
-            save_copilot=controller.save_settings if controller else None,
-            downloads=self._downloads,
-            parent=self._control_center or self,
-        )
-        dialog.exec()
+        """Recomendar configuración (página del Centro de Control)."""
+        self.open_control_center("recommend")
 
     def _open_providers(self) -> None:
-        from .providers_dialog import ProvidersDialog
-
-        dialog = ProvidersDialog(parent=self)
-        dialog.providerChosen.connect(self._use_remote_provider)
-        dialog.exec()
+        self.open_control_center("providers")
 
     def _open_settings(self, parent: Optional[QWidget] = None) -> None:
+        if parent is None:  # desde la ventana: página del Centro de Control
+            self.open_control_center("settings")
+            return
+        # Desde el asistente de inicio (modal) sigue siendo un diálogo.
         from .dialogs import SettingsDialog
 
-        dialog = SettingsDialog(self._cfg, parent=parent or self)
+        dialog = SettingsDialog(self._cfg, parent=parent)
         dialog.settingsChanged.connect(self.apply_settings)
         dialog.exec()
+
+    def _dialog_parent(self) -> QWidget:
+        """Los diálogos se centran sobre el Centro de Control si está abierto."""
+        center = self._control_center
+        if center is not None and center.isVisible():
+            return center
+        return self
+
+    def has_log_console(self) -> bool:
+        return self._log_console is not None
 
     def apply_settings(self, changes: dict) -> None:
         """Aplica ajustes del diálogo: guarda, actualiza cfg y avisa."""
@@ -931,8 +1001,11 @@ class BridgeWindow(QMainWindow):
                 seconds=4,
             )
             return
-        dialog = PairingDialog(self._pairing, parent=self)
+        dialog = PairingDialog(self._pairing, parent=self._dialog_parent())
         dialog.exec()
+
+    def open_pairing(self, _checked: bool = False) -> None:
+        self._open_pairing()
 
     # ------------------------------------------------------------------ #
     # Asistente de primer inicio
@@ -951,13 +1024,16 @@ class BridgeWindow(QMainWindow):
     def _open_onboarding(self, _checked: bool = False) -> None:
         if self._onboarding_dialog is not None:
             return
-        dialog = OnboardingDialog(self._cfg, self._ollama, self._pairing, parent=self)
+        dialog = OnboardingDialog(
+            self._cfg, self._ollama, self._pairing, parent=self._dialog_parent()
+        )
         dialog.openModelsRequested.connect(
             lambda: self._open_model_selector(parent=dialog)
         )
         dialog.openSettingsRequested.connect(lambda: self._open_settings(parent=dialog))
         # Se marca como visto al mostrarlo: cerrar el asistente no debe
-        # hacer que reaparezca en cada arranque. Sigue disponible en ☰.
+        # hacer que reaparezca en cada arranque. Sigue disponible en el Centro
+        # de Control → Extensión y soporte.
         self._settings.setValue(ONBOARDING_SEEN_KEY, True)
         self._settings.sync()
         self._onboarding_dialog = dialog
@@ -965,6 +1041,9 @@ class BridgeWindow(QMainWindow):
             dialog.exec()
         finally:
             self._onboarding_dialog = None
+
+    def open_onboarding(self, _checked: bool = False) -> None:
+        self._open_onboarding()
 
     # ------------------------------------------------------------------ #
     # Diagnóstico para soporte
@@ -983,7 +1062,7 @@ class BridgeWindow(QMainWindow):
         ) or os.path.expanduser("~")
         suggested = os.path.join(folder, default_archive_name())
         selected, _ = QFileDialog.getSaveFileName(
-            self,
+            self._dialog_parent(),
             "Guardar diagnóstico",
             suggested,
             "Archivo ZIP (*.zip)",
@@ -1007,10 +1086,13 @@ class BridgeWindow(QMainWindow):
         self._set_footer_transient("Generando diagnóstico…", seconds=30)
         worker.start()
 
+    def export_diagnostics(self, _checked: bool = False) -> None:
+        self._export_diagnostics()
+
     def _on_diagnostics_ready(self, path: str) -> None:
         self._set_footer_transient("Diagnóstico guardado.", seconds=5)
         QMessageBox.information(
-            self,
+            self._dialog_parent(),
             "Diagnóstico exportado",
             "Se guardó el paquete de diagnóstico en:\n"
             f"{path}\n\n"
@@ -1023,7 +1105,7 @@ class BridgeWindow(QMainWindow):
             "No se pudo generar el diagnóstico.", error=True, seconds=5
         )
         QMessageBox.warning(
-            self,
+            self._dialog_parent(),
             "Diagnóstico no generado",
             f"No se pudo crear el ZIP de diagnóstico:\n{message}",
         )

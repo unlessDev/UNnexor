@@ -128,13 +128,13 @@ la compatibilidad de la etapa 8 debe reconocer Vulkan además de CUDA/ROCm.
 
 | Capacidad | Estado | Cómo se validó |
 |---|---|---|
-| Ventana con siete secciones y navegación | ✅ | Prueba offscreen + ventana real en Windows |
-| Sesión de conversación desde la interfaz con audio real | ✅ | `scripts/copilot_ui_e2e.py`: pregunta TTS → sugerencia en el panel flotante (16,6 s desde el inicio del audio, incluida la locución) |
-| Panel flotante: estado, transcripción, sugerencia, pausar/finalizar, otra respuesta/ampliar, compacto | ✅ | Ventana real (captura revisada) + pruebas |
+| Ventana única: el copiloto vive en la ventana principal y toda la configuración en el Centro de Control | ✅ | Pruebas offscreen + capturas en Windows (`scripts/ui_snapshots.py`) |
+| Sesión de conversación desde la interfaz con audio real | 🟡 | Validado antes de unificar (pregunta TTS → sugerencia en 16,6 s con `scripts/copilot_ui_e2e.py`); el script ya usa la ventana principal pero no se volvió a correr con audio real |
+| Franja de sesión: estado, transcripción, pausar/finalizar, otra respuesta/ampliar; respuestas en el chat principal | ✅ | Pruebas offscreen + captura revisada |
 | Atajos globales con detección de conflictos | ✅ | Registrados sin conflictos en el equipo de referencia; parser probado |
 | Configuración guiada (recomendación automática) | 🟡 | Implementada; probada en código, no con clics manuales |
 | Traducción en la interfaz (vista provisional/confirmada, exportar, resumir) | 🟡 | Pruebas offscreen; sin sesión real desde la interfaz |
-| Desafíos en la interfaz (región, pantalla, varias, periódico) | 🟡 | Pruebas de señales; la selección de región real requiere interacción humana |
+| Desafíos en pantalla | ✅ | Se resuelven con la captura (✂) de la ventana principal; el atajo global abre esa captura. Se quitaron las variantes de varias regiones, pantalla completa y análisis periódico |
 | Permisos por servicio, estrategia y modelos por tarea | ✅ | Pruebas offscreen (permiso concedido y revocado) |
 | Descarga consentida de modelos de voz con progreso | 🟡 | Implementada (progreso por señal); probada la descarga por script, no desde el botón |
 

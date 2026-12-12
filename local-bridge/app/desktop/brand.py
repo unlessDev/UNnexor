@@ -20,7 +20,7 @@ log = logging.getLogger("unnexor.desktop.brand")
 
 APP_NAME = "UNnexor"
 TAGLINE = "AI Bridge"
-AUTHOR = "UnlessDev"
+AUTHOR = "unlessDev"
 
 
 def logo_pixmap(height: int, device_pixel_ratio: float = 1.0) -> QPixmap:

@@ -25,7 +25,7 @@ AppId={{753e940c-269a-459a-9a09-1ff607161317}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
-AppPublisher=UnlessDev
+AppPublisher=unlessDev
 DefaultDirName={localappdata}\Programs\UNnexor
 DefaultGroupName={#MyAppName}
 ; Tras el cambio de nombre (Extdator -> UNnexor) el grupo del menú Inicio
@@ -47,7 +47,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 CloseApplications=yes
 RestartApplications=no
 SetupLogging=yes
-VersionInfoCompany=UnlessDev
+VersionInfoCompany=unlessDev
 VersionInfoDescription=Instalador de UNnexor
 VersionInfoProductName=UNnexor
 VersionInfoProductVersion={#MyAppVersion}

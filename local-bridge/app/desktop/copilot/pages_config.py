@@ -1,4 +1,4 @@
-"""Secciones de configuración del copiloto: inicio, perfiles y
+"""Páginas del copiloto que se muestran en el Centro de Control: perfiles y
 conocimiento, motores y modelos, privacidad."""
 
 from __future__ import annotations
@@ -12,8 +12,6 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QFormLayout,
-    QFrame,
-    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QInputDialog,
@@ -42,143 +40,6 @@ from ...stt.factory import engine_status
 from .common import hint, language_combo, scroll_body, select_data, title
 from .controller import CopilotController
 from .tasks import run_async
-
-
-# ===================================================================== Inicio
-class HomePage(QWidget):
-    openMode = Signal(str)
-    # Abre la ventana completa «Recomendar configuración» (la conecta el
-    # panel principal); sin conectar, se usa la recomendación de voz local.
-    recommendRequested = Signal()
-
-    def __init__(self, controller: CopilotController) -> None:
-        super().__init__()
-        self._c = controller
-        layout = QVBoxLayout(scroll_body(self))
-        layout.addWidget(title("Copiloto en tiempo real"))
-        layout.addWidget(
-            hint(
-                "Elige una modalidad. Todo funciona en tu equipo por defecto; los "
-                "servicios externos solo se usan si los autorizas en 'Motores y "
-                "modelos'."
-            )
-        )
-        grid = QGridLayout()
-        cards = [
-            (
-                "conversation",
-                "🎧 Asistencia en conversaciones",
-                "Detecta preguntas en una reunión o entrevista y sugiere respuestas con tu perfil.",
-            ),
-            (
-                "translation",
-                "🌐 Traducción en tiempo real",
-                "Transcribe y traduce lo que se dice, con exportación y resumen.",
-            ),
-            (
-                "challenges",
-                "🧩 Desafíos en pantalla",
-                "Captura un ejercicio o código visible y obtén una solución paso a paso.",
-            ),
-        ]
-        for column, (key, name, text) in enumerate(cards):
-            card = QFrame()
-            card.setObjectName("card")
-            card_layout = QVBoxLayout(card)
-            heading = QLabel(name)
-            heading.setWordWrap(True)
-            heading.setStyleSheet("font-size: 14px; font-weight: 700;")
-            body = hint(text)
-            button = QPushButton("Abrir")
-            button.setObjectName("primary")
-            button.clicked.connect(lambda _c=False, k=key: self.openMode.emit(k))
-            card_layout.addWidget(heading)
-            card_layout.addWidget(body, 1)
-            card_layout.addWidget(button)
-            grid.addWidget(card, 0, column)
-        layout.addLayout(grid)
-        setup = QGroupBox("Configuración guiada")
-        setup_layout = QVBoxLayout(setup)
-        setup_layout.addWidget(
-            hint(
-                "Analiza tu equipo y elige automáticamente el motor de voz y la "
-                "estrategia de modelos. No descarga nada sin preguntarte."
-            )
-        )
-        self.auto = QPushButton("✨ Recomendar configuración")
-        setup_layout.addWidget(self.auto)
-        self.summary = QTextBrowser()
-        self.summary.setMaximumHeight(220)
-        setup_layout.addWidget(self.summary)
-        layout.addWidget(setup)
-        layout.addStretch(1)
-        self.auto.clicked.connect(self._on_recommend)
-        self.full_recommendations = False
-
-    def _on_recommend(self) -> None:
-        if self.full_recommendations:
-            self.recommendRequested.emit()
-        else:
-            self.recommend()
-
-    def recommend(self) -> None:
-        self.auto.setEnabled(False)
-        self.summary.setPlainText("Analizando el equipo…")
-
-        def work() -> dict[str, Any]:
-            from ...hardware import detect
-            from ...stt import faster_whisper_engine as fw
-            from ...stt.recommend import recommend
-
-            hw = detect().to_dict()
-            self._c.set_hardware(hw)
-            connected = {
-                p.id for p in provider_catalog() if not p.local and engine_has_key(p.id)
-            }
-            recs = recommend(
-                hw,
-                allow_remote=bool(self._c.consents.providers_with("remote_data")),
-                connected=connected,
-                installed=set(fw.installed_models()),
-                cuda_available=fw.cuda_devices() > 0,
-                measured_call_s=self._c.settings.measured_stt_call_s(),
-            )
-            return {"hw": hw, "recs": recs, "routes": self._c.describe_routes()}
-
-        def done(result: Any) -> None:
-            self.auto.setEnabled(True)
-            recs = result["recs"]
-            hw = result["hw"]
-            lines = [
-                f"**Equipo:** {hw.get('cpu_name', '').strip()} · "
-                f"{hw.get('cpu_cores')} núcleos · "
-                f"{round((hw.get('ram_total_mb') or 0) / 1024)} GB RAM · "
-                + ", ".join(
-                    f"{g['name']} ({g.get('vram_total_mb', 0) // 1024} GB)"
-                    for g in hw.get("gpus", [])
-                )
-            ]
-            if recs:
-                best = next((r for r in recs if r.ready), recs[0])
-                s = self._c.settings
-                s.stt_engine = best.spec.key
-                if s.strategy == Strategy.SELECTED_ONLY.value:
-                    s.strategy = Strategy.LOCAL_FIRST.value
-                self._c.save_settings(s)
-                lines.append(f"\n**Motor de voz elegido:** {best.spec.label}")
-                lines += [f"- {r}" for r in best.reasons]
-                lines += [f"- ⚠ {w}" for w in best.warnings]
-                if not best.ready:
-                    lines.append("\nDescárgalo o conéctalo en **Motores y modelos**.")
-            lines.append("\n**Modelos de lenguaje por tarea:**")
-            lines += [f"- {text}" for text in result["routes"].values()]
-            self.summary.setMarkdown("\n".join(lines))
-
-        def failed(message: str) -> None:
-            self.auto.setEnabled(True)
-            self.summary.setPlainText(f"No se pudo analizar el equipo: {message}")
-
-        run_async(work, on_done=done, on_error=failed)
 
 
 def engine_has_key(provider_id: str) -> bool:
@@ -686,8 +547,8 @@ class EnginesPage(QWidget):
                 "Marca qué puede hacer cada servicio. 'Enviar datos' es necesario "
                 "para usarlo; 'Costos' para servicios que pueden cobrar o "
                 "consumir saldo; 'Documentos' para enviar extractos de tus "
-                "documentos personales. Conecta las claves en el panel principal "
-                "(☰ → Proveedores de API)."
+                "documentos personales. Conecta las claves en «Proveedores de API», "
+                "en este mismo Centro de Control."
             )
         )
         self.table = QTableWidget(0, 6)
@@ -1181,4 +1042,4 @@ class PrivacyPage(QWidget):
         self.dataCleared.emit()
 
 
-__all__ = ["AccessTier", "EnginesPage", "HomePage", "PrivacyPage", "ProfilesPage"]
+__all__ = ["AccessTier", "EnginesPage", "PrivacyPage", "ProfilesPage"]

@@ -93,3 +93,23 @@ def test_settings_dialog_saves_context_and_prediction(qapp) -> None:
     extra = emitted[0]["ollama_extra_options"]
     assert extra == {"top_k": 40, "num_ctx": 4096, "num_predict": 1024}
     assert "_num_ctx" not in emitted[0]
+
+
+def test_settings_dialog_keeps_current_temperature_and_history(qapp) -> None:
+    """Guardar Ajustes sin tocar nada no debe pisar la temperatura ni el
+    historial con el mínimo del control (antes: 0,00 y 2)."""
+    from app.desktop.dialogs import SettingsDialog
+
+    cfg = make_config(ollama_temperature=0.7, max_history_messages=24)
+    dialog = SettingsDialog(cfg)
+    emitted: list[dict] = []
+    dialog.settingsChanged.connect(emitted.append)
+    dialog._save()
+    assert emitted[0]["ollama_temperature"] == pytest.approx(0.7)
+    assert emitted[0]["max_history_messages"] == 24
+    assert "ollama_model" in emitted[0]
+    compact = SettingsDialog(cfg, manage_model=False)
+    compact.settingsChanged.connect(emitted.append)
+    compact._save()
+    assert "ollama_model" not in emitted[1]
+    assert "ollama_system_prompt" not in emitted[1]

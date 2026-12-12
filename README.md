@@ -77,7 +77,7 @@ muestra el panel; al cerrarlo detiene todo lo que inició. Ver
 |---|---|
 | Extensión MV3 | Funcional; paquete de tienda generado y validado localmente |
 | Puente local + panel | Funcional; ejecutable one-folder generado y validado |
-| Copiloto en tiempo real | Funcional (conversación con escucha continua/temporizada/manual, traducción, desafíos); incluido en el ejecutable |
+| Copiloto en tiempo real | Funcional (conversación con escucha continua/temporizada/manual y traducción) dentro de la ventana principal; incluido en el ejecutable |
 | Pruebas | `540 passed, 1 skipped` (2026-12-05, versión 2.1.3) |
 | Instalador Windows | **v2.1.3 publicado** en [Releases](https://github.com/unlessDev/UNnexor/releases/latest) (Inno Setup, por usuario, sin firma Authenticode) |
 | Publicación en tiendas | No iniciada; requiere cuentas de desarrollador y URL pública de privacidad |
@@ -114,7 +114,8 @@ powershell -ExecutionPolicy Bypass -File scripts\start.ps1
 # 3) Cargar la extensión
 #    chrome://extensions → Modo desarrollador → Cargar descomprimida
 #    → carpeta browser-extension → abre "Opciones" y sigue el asistente:
-#    panel ☰ → Emparejar extensión → código de 6 dígitos → Conectar.
+#    UNnexor ☰ → Centro de Control → Extensión y soporte → Generar código
+#    → código de 6 dígitos → Conectar.
 #    (Alternativa manual: pegar el token de local-bridge\.env.)
 ```
 
@@ -220,16 +221,20 @@ informes de build y el propio SBOM, y escribe
   (Python, JavaScript, TypeScript, HTML, CSS, SQL, JSON, Bash, C, C++,
   Java, C#, PHP, YAML…), etiqueta de lenguaje y botón «Copiar código». Sin
   motor web ni JavaScript: el HTML del modelo nunca se interpreta.
-* **Centro de control** (menú ☰ o icono de la bandeja): estado de Ollama,
-  modelo activo y descargas, guía de uso en tres pasos, acciones
-  frecuentes y el catálogo de modelos integrado.
+* **Una sola ventana para usar UNnexor**: respuestas del navegador,
+  capturas (✂) y el copiloto en tiempo real (🎧) en el mismo historial.
+* **Centro de Control** (☰ o icono de la bandeja), el único lugar de
+  configuración: estado de Ollama, **qué puede y qué no puede hacer tu
+  modelo** (texto, visión, razonamiento), Recomendar configuración, Modelos
+  de IA, Instrucciones del asistente, Proveedores de API, copiloto (escucha,
+  traducción, perfiles, motores, privacidad), Ajustes y Extensión y soporte.
 * Ventanas que se abren a un tamaño adaptado a tu pantalla, con scroll
   cuando hace falta (nada de textos cortados ni botones fuera de la vista).
-* Iconos vectoriales propios y menú ☰ por secciones (Conversación,
-  Herramientas, Modelos y configuración, Ventana).
-* **Icono en el área de notificación**: abre el panel, el centro de
-  control, el copiloto, los ajustes o la consola desde un único lugar.
-* **«Siempre visible» real por ventana** (panel, copiloto y panel flotante).
+* Iconos vectoriales propios y un menú ☰ corto (Centro de Control,
+  conversación y ventana).
+* **Icono en el área de notificación**: abre la ventana principal, el
+  Centro de Control, el copiloto o la consola desde un único lugar.
+* **«Siempre visible» real** en la ventana principal.
 * **Consola del puente opcional** con los registros en vivo (oculta por
   defecto).
 * **Captura de región** → modelo con visión u OCR local.
@@ -240,13 +245,11 @@ informes de build y el propio SBOM, y escribe
   decirlas en voz alta** (sin «Podrías responder…»), con tu perfil y
   documentos y sin inventar datos. Escucha **continua**, **temporizada**
   (10 s – 10 min) o **manual con tecla**.
-* Panel flotante legible: lo que dice el interlocutor (texto provisional en
-  cursiva) separado de **tu respuesta** destacada; se **cierra** con ✕ (la
-  escucha se detiene y libera el audio; UNnexor sigue abierto).
+* Todo en la ventana principal: una franja muestra el estado, los controles
+  (pausar o 🎙 escuchar, ■ finalizar) y lo que dice el interlocutor; **tu
+  respuesta** llega destacada al historial.
 * **Traducción en vivo** con texto provisional/confirmado, resumen y
   exportación TXT/Markdown/PDF.
-* **Desafíos en pantalla**: región, pantalla completa, varias regiones o
-  análisis periódico.
 * **Perfiles** con documentos `.md`/`.txt` como contexto local (BM25 +
   embeddings opcionales).
 
@@ -292,7 +295,7 @@ pueden retirarse con `--purge-secrets`. Las capturas de pantalla se borran
 de `%TEMP%` tras procesarlas. Ninguna petición sale de tu máquina sin que tú lo configures.
 El copiloto procesa el audio en memoria (nunca lo guarda) y solo envía contenido a un servicio externo si le diste permiso expreso en 'Motores y modelos'.
 Los logs no registran el contenido de las selecciones por defecto. No hay
-analítica ni publicidad. El diagnóstico exportable desde el menú ☰ se redacta antes
+analítica ni publicidad. El diagnóstico exportable desde el Centro de Control se redacta antes
 de guardarse y no incluye token, claves API, `.env`, historial ni capturas;
 aun así, conviene revisar el ZIP antes de compartirlo. Política completa:
 [`browser-extension/privacy.html`](browser-extension/privacy.html) (su

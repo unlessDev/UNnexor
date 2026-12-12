@@ -1,11 +1,10 @@
 """Icono de UNnexor en el área de notificación (centro de todas las ventanas).
 
-Con el panel, el copiloto, su panel flotante, la consola y los diálogos, el
-usuario podía perder de vista dónde estaba cada cosa. Desde este icono:
+Desde este icono:
 
-* clic: muestra u oculta (minimiza) el panel principal;
-* menú: abre el copiloto, la recomendación de configuración, los modelos,
-  la consola del puente o sale de UNnexor (cierre ordenado).
+* clic: muestra u oculta (minimiza) la ventana principal;
+* menú: abre el Centro de Control, el copiloto, los modelos, la consola del
+  puente o sale de UNnexor (cierre ordenado).
 
 La primera vez se muestra un aviso breve explicando dónde está.
 """
@@ -43,17 +42,16 @@ class AppTray(QSystemTrayIcon):
             action.triggered.connect(slot)
 
         add("window", "Mostrar / ocultar el panel", self.toggle_panel)
-        add("home", "Centro de control", lambda: window.open_control_center())
-        add("copilot", "Copiloto en tiempo real", lambda: window.open_copilot())
-        add("capture", "Capturar una región…", lambda: window._start_capture())
+        add("settings", "Centro de Control", lambda: window.open_control_center())
+        add("headphones", "Copiloto en tiempo real…", lambda: window.open_copilot_menu())
+        add("capture", "Capturar una región…", lambda: window.start_capture())
         menu.addSeparator()
+        add("models", "Modelos de IA…", lambda: window.open_control_center("models"))
         add(
             "sparkles",
             "Recomendar configuración…",
-            lambda: window.open_recommendations(),
+            lambda: window.open_control_center("recommend"),
         )
-        add("models", "Modelos de IA…", lambda: window.open_control_center("models"))
-        add("settings", "Ajustes…", lambda: window._open_settings())
         add("terminal", "Consola del puente", lambda: window.toggle_log_console())
         menu.addSeparator()
         add("quit", "Salir de UNnexor", window.close)
@@ -86,7 +84,7 @@ class AppTray(QSystemTrayIcon):
         self.showMessage(
             "Hay una versión nueva de Ollama",
             f"Tienes Ollama {installed} y ya salió la {latest}. Descárgala desde "
-            "ollama.com/download (también desde ☰ → Modelos de IA).",
+            "ollama.com/download (también desde el Centro de Control → Modelos de IA).",
             QSystemTrayIcon.MessageIcon.Information,
             10000,
         )
@@ -101,8 +99,8 @@ class AppTray(QSystemTrayIcon):
         if self.supportsMessages():
             self.showMessage(
                 "UNnexor está activo",
-                "Desde este icono abres el panel, el copiloto, los modelos y la "
-                "consola, o sales de UNnexor.",
+                "Desde este icono abres la ventana principal, el Centro de Control "
+                "y el copiloto, o sales de UNnexor.",
                 QSystemTrayIcon.MessageIcon.Information,
                 6000,
             )

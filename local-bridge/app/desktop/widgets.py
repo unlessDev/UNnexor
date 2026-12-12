@@ -133,16 +133,16 @@ class TitleBar(QWidget):
             "models", "Modelos de IA (elegir, evaluar, descargar)"
         )
         self._models.clicked.connect(self.modelsClicked)
-        self._models.setVisible(False)  # en el menú ☰ → Modelos de IA
+        self._models.setVisible(False)  # Centro de Control → Modelos de IA
         self._shot = IconButton(
             "capture", "Capturar una región de la pantalla (visión u OCR)"
         )
         self._shot.clicked.connect(self.screenshotClicked)
         self._copilot = IconButton(
-            "copilot", "Copiloto en tiempo real (conversación, traducción, desafíos)"
+            "headphones", "Copiloto en tiempo real: conversación o traducción en vivo"
         )
         self._copilot.clicked.connect(self.copilotClicked)
-        self._menu = IconButton("menu", "Menú: configuración, herramientas y ventana")
+        self._menu = IconButton("menu", "Menú: Centro de Control, conversación y ventana")
         self._menu.clicked.connect(self.menuClicked)
         self._min = IconButton("minimize", "Minimizar a la barra de tareas")
         self._min.clicked.connect(self.minimizeClicked)
@@ -418,6 +418,42 @@ class AssistantMessage(QFrame):
         if bar is not None and doc.size().width() > self.browser.viewport().width() + 1:
             height += bar.sizeHint().height()
         self.browser.setFixedHeight(max(24, height))
+
+
+class WelcomeCard(QFrame):
+    """Bienvenida del historial vacío: la marca, la firma y qué hacer."""
+
+    TIPS = (
+        ("✦", "Selecciona texto en el navegador y pulsa la <b>X</b> de UNnexor."),
+        ("✂", "Captura una zona de la pantalla para analizarla."),
+        ("🎧", "Copiloto: sugerencias en una conversación o traducción en vivo."),
+        ("☰", "<b>Centro de Control</b>: modelos, copiloto y ajustes."),
+    )
+
+    def __init__(self, author: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("welcomeCard")
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 16, 16, 14)
+        layout.setSpacing(8)
+        head = QHBoxLayout()
+        head.setSpacing(10)
+        head.addWidget(LogoLabel(28), 0, Qt.AlignmentFlag.AlignVCenter)
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        name = QLabel("<span style='color:#f2f4fa'>UN</span><span style='color:#9d91ff'>nexor</span>")
+        name.setObjectName("welcomeName")
+        by = QLabel(f"by <b>{author}</b>")
+        by.setObjectName("welcomeBy")
+        names.addWidget(name)
+        names.addWidget(by)
+        head.addLayout(names, 1)
+        layout.addLayout(head)
+        for glyph, text in self.TIPS:
+            row = QLabel(f"<span style='color:#8b7cff'>{glyph}</span>&nbsp; {text}")
+            row.setObjectName("welcomeTip")
+            row.setWordWrap(True)
+            layout.addWidget(row)
 
 
 # ---------------------------------------------------------------------- #

@@ -22,17 +22,21 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 from tts_samples import synthesize_lines
 
 from app.config import Config
 from app.copilot.settings import SettingsRepository
+from app.desktop import window as window_module
+from app.desktop.copilot import session as session_module
 from app.desktop.copilot.controller import CopilotController
-from app.desktop.copilot.window import CopilotWindow
 from app.knowledge.profiles import ContextProfile, Detail, ProfileStore
 from app.knowledge.service import KnowledgeBase
+from app.ollama_client import OllamaClient
 from app.providers.consent import ConsentStore
 from app.providers.usage import UsageLedger
+from app.queue_manager import Bus, RuntimeState
 
 QUESTION = [
     "Bueno, empecemos.",
@@ -88,14 +92,26 @@ def main() -> int:
         consents=ConsentStore(tmp / "consents.json"),
         ledger=UsageLedger(tmp / "usage.json"),
     )
-    window = CopilotWindow(cfg, controller, register_hotkeys=True)
+    # El copiloto vive en la ventana principal: se usa la real, con su
+    # posición y ajustes aislados en un INI temporal.
+    ini = str(tmp / "bridge.ini")
+    setattr(  # noqa: B010 - parche deliberado del módulo para aislar el INI
+        window_module, "QSettings", lambda *_a: QSettings(ini, QSettings.Format.IniFormat)
+    )
+    setattr(session_module, "CopilotController", lambda _cfg: controller)  # noqa: B010
+    ollama = OllamaClient(cfg)
+    window = window_module.BridgeWindow(
+        cfg, Bus(), RuntimeState(model=cfg.ollama_model), ollama, show_onboarding=False
+    )
+    window.resize(480, 640)
     window.show()
-    window.open_page("conversation")
     pump(app, 1.5)
+    session = window.copilot_session()
+    assert session is not None
     done: list[object] = []
     controller.answerDone.connect(done.append)
-    window.conversation.start()
-    print("sesión:", controller.mode, "| atajos con problemas:", window.hotkey_problems)
+    session.start("conversation")
+    print("sesión:", controller.mode, "| atajos con problemas:", session.hotkey_problems)
     pump(app, 18)  # carga del motor de voz y precarga del modelo
     with tempfile.TemporaryDirectory() as wav_dir:
         wav = Path(wav_dir) / "q.wav"
@@ -111,8 +127,7 @@ def main() -> int:
         player.join()
     elapsed = time.monotonic() - started
     pump(app, 1.0)
-    window.grab().save(str(args.out / "copilot_window.png"))
-    window.overlay.grab().save(str(args.out / "copilot_overlay.png"))
+    window.grab().save(str(args.out / "copilot_main_window.png"))
     item = done[0] if done else None
     print("respuesta recibida:", ok, f"({elapsed:.1f} s desde el inicio del audio)")
     if item is not None:
@@ -120,14 +135,14 @@ def main() -> int:
         print("modelo:", item.model, "| estado:", item.status.value)  # type: ignore[attr-defined]
         print("respuesta:", item.answer[:300].encode("ascii", "backslashreplace").decode())  # type: ignore[attr-defined]
     print(
-        "transcripción:",
-        window.conversation.transcript.toPlainText()
-        .encode("ascii", "backslashreplace")
-        .decode(),
+        "transcripción (franja):",
+        session.strip.transcript_html().encode("ascii", "backslashreplace").decode(),
     )
     controller.stop_session()
     pump(app, 1.0)
-    window.shutdown()
+    window.stop_workers()
+    window.close()
+    ollama.close()
     return 0 if ok else 1
 
 

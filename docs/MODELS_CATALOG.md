@@ -1,6 +1,6 @@
 # Catálogo de modelos y evaluador de compatibilidad
 
-El selector de modelos del panel (☰ → **Centro de control → Modelos de IA**) clasifica cada modelo
+El selector de modelos (☰ → **Centro de Control → Modelos de IA**) clasifica cada modelo
 de Ollama con un semáforo. Este documento explica **cómo se calcula** y
 cuáles son los límites de la estimación.
 
@@ -78,8 +78,8 @@ Además, modelos **no instalados** se evalúan contra el espacio en disco
   `ollama_gpu_active` (auth por token).
 * `GET /api/models/eval` — modelos instalados con su `Assessment`
   completo (tier, razones, métricas) + hardware usado.
-* Interfaz: **Centro de control → Modelos de IA** (o menú ☰ → Modelos de
-  IA). Muestra el modelo en uso, los instalados (los solo de embeddings se
+* Interfaz: **Centro de Control → Modelos de IA** (desde el menú ☰ o el
+  icono de la bandeja). Muestra el modelo en uso, los instalados (los solo de embeddings se
   marcan «Solo búsqueda»), los recomendados y la biblioteca en línea, con
   la clasificación (🟢🟡🟠🔴) y el rendimiento esperado de cada uno. La
   columna de acciones tiene ancho fijo: **Descargar**/**Seleccionar**

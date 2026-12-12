@@ -16,34 +16,25 @@ from app.ollama_pull import COMPLETED, FAILED, PullTracker
 from tests.test_copilot_ui import window  # noqa: F401 (fixture reutilizada)
 
 
-# ------------------------------------------------- panel flotante / copiloto
-def test_overlay_has_close_button_and_closing_stops_session(window):  # noqa: F811
-    from PySide6.QtWidgets import QPushButton
-
-    overlay = window.overlay
-    closers = [b for b in overlay.findChildren(QPushButton) if b.text() == "✕"]
-    assert closers, "el panel flotante debe poder cerrarse, no solo minimizarse"
+# ------------------------------------------- copiloto en la ventana principal
+def test_strip_finish_button_stops_session(window):  # noqa: F811
+    session = window.copilot_session()
     stopped: list[bool] = []
-    window.controller.mode = "conversation"
-    window.controller.stop_session = lambda: stopped.append(True)  # type: ignore
-    overlay.show()
-    closers[0].click()
+    session.controller.mode = "conversation"
+    session.controller.stop_session = lambda: stopped.append(True)  # type: ignore
+    session.strip.stop.click()
     assert stopped == [True]
-    assert not overlay.isVisible()
-    # La aplicación sigue: la ventana del copiloto es utilizable y el panel
-    # puede volver a mostrarse con la siguiente sesión.
-    window.controller.mode = "idle"
-    overlay.show()
-    assert overlay.isVisible()
+    session.controller.mode = "idle"
 
 
-def test_overlay_shutdown_does_not_reemit_close(window):  # noqa: F811
-    emitted: list[bool] = []
-    window.overlay.closeRequested.connect(lambda: emitted.append(True))
-    window.overlay.show()
-    window.overlay.prepare_shutdown()
-    window.overlay.close()
-    assert emitted == []
+def test_closing_unnexor_shuts_the_copilot_down(window):  # noqa: F811
+    session = window.copilot_session()
+    shut: list[bool] = []
+    original = session.shutdown
+    session.shutdown = lambda: (shut.append(True), original())  # type: ignore
+    window.stop_workers()
+    assert shut == [True]
+    assert window.copilot_session(create=False) is None
 
 
 def test_spoken_answer_is_distinct_and_sanitized(window):  # noqa: F811
@@ -52,16 +43,16 @@ def test_spoken_answer_is_distinct_and_sanitized(window):  # noqa: F811
     from app.copilot.assistant import QAItem
     from app.desktop.widgets import AssistantMessage
 
-    overlay = window.overlay
+    controller = window.copilot_session().controller
     item = QAItem(id=7, question="¿Qué es CQRS?", origin="auto", created_at=time.time())
-    overlay.begin_answer(item)
-    overlay.append_answer(7, "Podrías responder que CQRS separa lecturas y escrituras.")
+    controller.answerStarted.emit(item)
+    controller.answerChunk.emit(7, "Podrías responder que CQRS separa lecturas y escrituras.")
     item.answer = clean_spoken_answer(
         "Podrías responder que CQRS separa lecturas y escrituras."
     )
     item.model = "m"
-    overlay.finish_answer(item)
-    answers = overlay._container.findChildren(AssistantMessage)
+    controller.answerDone.emit(item)
+    answers = window._chat_container.findChildren(AssistantMessage)
     assert answers[-1].property("spoken") is True
     assert answers[-1].text() == "CQRS separa lecturas y escrituras."
 

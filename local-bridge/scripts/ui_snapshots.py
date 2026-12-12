@@ -3,11 +3,12 @@
 Uso (desde local-bridge/):
     .venv\\Scripts\\python.exe scripts\\ui_snapshots.py [carpeta_salida]
 
-Abre, con el Ollama y el hardware reales del equipo, el centro de control,
-la ventana «Modelos de IA», «Recomendar configuración», el panel flotante
-del copiloto (con transcripción y respuesta de ejemplo) y una respuesta con
-fórmulas y código; las captura en dos tamaños (amplio y compacto) y guarda
-PNG. No descarga ni cambia nada: solo lee el estado.
+Abre, con el Ollama y el hardware reales del equipo, el Centro de Control,
+la ventana «Modelos de IA», «Recomendar configuración», la ventana principal
+con el copiloto en curso (franja de sesión, transcripción y respuesta de
+ejemplo) y una respuesta con fórmulas y código; las captura en dos tamaños
+(amplio y compacto) y guarda PNG. No descarga ni cambia nada: solo lee el
+estado.
 """
 
 from __future__ import annotations
@@ -52,7 +53,6 @@ def main() -> int:
     out.mkdir(parents=True, exist_ok=True)
     app = QApplication(sys.argv)
     from app.config import load_config
-    from app.desktop.copilot.overlay import CopilotOverlay
     from app.desktop.dialogs import ModelSelectorDialog
     from app.desktop.recommend_dialog import RecommendationDialog
     from app.desktop.widgets import AssistantMessage
@@ -74,12 +74,44 @@ def main() -> int:
     grab(rec, out, "recomendar", [QSize(1060, 820), QSize(720, 560)], app)
     rec.done(0)
 
-    from app.audio.types import SourceKind
-    from app.copilot.assistant import QAItem
-    from app.copilot.transcription import TranscriptEvent
+    from PySide6.QtCore import QSettings
 
-    overlay = CopilotOverlay(on_top=False)
-    overlay.show()
+    from app.audio.types import SourceKind
+    from app.copilot.assistant import QAItem, QAStatus
+    from app.copilot.settings import SettingsRepository
+    from app.copilot.transcription import TranscriptEvent
+    from app.desktop import window as window_module
+    from app.desktop.copilot import session as session_module
+    from app.desktop.copilot.controller import CopilotController
+    from app.knowledge.profiles import ProfileStore
+    from app.knowledge.service import KnowledgeBase
+    from app.providers.consent import ConsentStore
+    from app.providers.usage import UsageLedger
+    from app.queue_manager import Bus, RuntimeState
+
+    # Copiloto dentro de la ventana principal (datos y posición aislados).
+    tmp = Path(tempfile.mkdtemp(prefix="unnexor_snap_"))
+    controller = CopilotController(
+        cfg,
+        settings_repo=SettingsRepository(tmp / "settings.json"),
+        profiles=ProfileStore(tmp / "profiles"),
+        knowledge=KnowledgeBase(tmp / "kb.sqlite3"),
+        consents=ConsentStore(tmp / "consents.json"),
+        ledger=UsageLedger(tmp / "usage.json"),
+    )
+    ini = str(tmp / "bridge.ini")
+    setattr(  # noqa: B010 - parche deliberado del módulo para aislar el INI
+        window_module, "QSettings", lambda *_a: QSettings(ini, QSettings.Format.IniFormat)
+    )
+    setattr(session_module, "CopilotController", lambda _cfg: controller)  # noqa: B010
+    window = window_module.BridgeWindow(
+        cfg, Bus(), RuntimeState(model=cfg.ollama_model), ollama, show_onboarding=False
+    )
+    window.show()
+    grab(window, out, "ventana-principal", [QSize(460, 560)], app)
+    window.copilot_session()
+    controller.mode = "conversation"
+    controller.sessionChanged.emit("conversation")
     for index, (text, final) in enumerate(
         (
             ("Buenas, gracias por venir.", True),
@@ -91,7 +123,7 @@ def main() -> int:
             ("y si tienes un ejemplo", False),
         )
     ):
-        overlay.show_transcript(
+        controller.transcript.emit(
             TranscriptEvent(index, SourceKind.SYSTEM, text, final, 0.0, 1.0)
         )
     item = QAItem(
@@ -100,18 +132,24 @@ def main() -> int:
         origin="auto",
         created_at=time.time(),
     )
-    overlay.begin_answer(item)
+    controller.answerStarted.emit(item)
     answer = (
         "Una función devuelve un valor como resultado de su ejecución, mientras "
         "que un procedimiento ejecuta una serie de instrucciones sin que tenga que "
         "devolver nada. La diferencia está en el propósito y en cómo se usa el resultado."
     )
-    overlay.append_answer(1, answer)
-    item.answer, item.model = answer, "qwen3:8b"
-    overlay.finish_answer(item)
-    grab(overlay, out, "copiloto-panel", [QSize(460, 520), QSize(360, 420)], app)
-    overlay.prepare_shutdown()
-    overlay.close()
+    item.answer, item.model, item.status = answer, "qwen3:8b", QAStatus.DONE
+    controller.answerDone.emit(item)
+    grab(window, out, "copiloto-en-ventana", [QSize(460, 620), QSize(360, 480)], app)
+    window.open_control_center()
+    center = window._control_center
+    assert center is not None
+    for key in ("home", "copilot", "models"):
+        center.open_page(key)
+        grab(center, out, f"centro-de-control-{key}", [QSize(1180, 820)], app)
+    controller.mode = "idle"
+    window.stop_workers()
+    window.close()
 
     message = AssistantMessage(model="qwen3:8b")
     message.setStyleSheet("background:#151820;")

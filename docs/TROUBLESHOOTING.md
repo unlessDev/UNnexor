@@ -26,7 +26,7 @@
 * Alguien (¿una página web?) intentó usar el puente sin ser la extensión, o
   la extensión nunca se emparejó y el `.env` tiene un `ALLOWED_ORIGINS`
   restringido a otro ID. Solución: vuelve a **emparejar** con el código de 6
-  dígitos (menú ☰ → Extensión y soporte → Emparejar la extensión); UNnexor
+  dígitos (☰ → Centro de Control → Extensión y soporte → Generar código); UNnexor
   registra el ID de la extensión automáticamente. No hace falta editar el
   `.env`.
 
@@ -148,7 +148,7 @@ del botón derecho no está implementado).
 ## La ventana flotante no aparece
 
 * ¿Arrancaste con `-ServerOnly`? Ese modo no abre panel.
-* ¿Opacidad muy baja? Menú ☰ del panel o `WINDOW_OPACITY` en el `.env`.
+* ¿Opacidad muy baja? Menú ☰ de la ventana principal o `WINDOW_OPACITY` en el `.env`.
 * Revisa `local-bridge\logs\bridge.log` por errores de PySide6.
 
 ## Emparejamiento de la extensión (v1.2.0)
@@ -156,7 +156,7 @@ del botón derecho no está implementado).
 **"Código inválido o caducado" (403)**
 
 * Cada código vale **10 minutos y un solo uso**. Genera uno nuevo:
-  panel → ☰ → Emparejar extensión → "Generar código nuevo".
+  ☰ → Centro de Control → Extensión y soporte → "Generar código…".
 * Verifica que el código sea el actual (el diálogo lo refresca).
 
 **"Demasiados intentos" (429)**
@@ -185,7 +185,7 @@ del botón derecho no está implementado).
 
 * El modelo configurado no tiene visión (p. ej. `qwen3:8b`). Instala un
   modelo multimodal, p. ej. `ollama pull qwen2.5vl:7b` (~6 GB; se pide
-  confirmación antes de descargar nada) y elígelo en ☰ → Centro de control → Modelos de IA. En una
+  confirmación antes de descargar nada) y elígelo en ☰ → Centro de Control → Modelos de IA. En una
   RX 590 de 8 GB qwen2.5vl se clasifica 🟠 ALTO CONSUMO (cabe justo).
 
 **"Ollama devolvió HTTP 400: ... does not support thinking" (corregido)**
@@ -272,8 +272,8 @@ resalta con Pygments, sin motor web ni JavaScript (ADR-0006).
 
 **Quiero volver a Ollama**
 
-* ☰ → Centro de control → Modelos de IA y elige un modelo local; o borra el proveedor en
-  ☰ → Proveedores (la clave se elimina del keyring).
+* ☰ → Centro de Control → Modelos de IA y elige un modelo local; o borra el proveedor en
+  Centro de Control → Proveedores de API (la clave se elimina del keyring).
 
 **¿Dónde está mi clave?**
 
@@ -285,7 +285,7 @@ resalta con Pygments, sin motor web ni JavaScript (ADR-0006).
 * Ajustes marcados "requiere reiniciar" (timeout, host, hooks, logs...)
   solo aplican tras `scripts\stop.ps1` + `scripts\start.ps1`. El diálogo
   te lo avisa.
-* Para volver a los valores del `.env`: ☰ → Ajustes → Restaurar, o
+* Para volver a los valores del `.env`: Centro de Control → Ajustes → Restaurar, o
   `POST /api/settings/reset`. El archivo `data\user_settings.json` se
   vacía (el `.env` nunca se modifica).
 
@@ -308,7 +308,7 @@ resalta con Pygments, sin motor web ni JavaScript (ADR-0006).
 
 ## Paquete de diagnóstico para soporte (v1.2.0)
 
-1. Abre el menú **☰ → Exportar diagnóstico…**.
+1. Abre **☰ → Centro de Control → Extensión y soporte → Exportar…**.
 2. Elige dónde guardar el ZIP y espera el aviso de confirmación.
 3. Revisa `diagnostico.txt` y adjunta el ZIP a tu informe junto con una
    descripción de lo que ocurrió.
