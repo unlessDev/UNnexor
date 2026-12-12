@@ -192,7 +192,9 @@ class SessionStrip(QFrame):
         return self._status.text()
 
     def set_listening(self, state: str, text: str) -> None:
-        self.listen.setText("■ Terminar y responder" if state == "listening" else "🎙 Escuchar")
+        self.listen.setText(
+            "■ Terminar y responder" if state == "listening" else "🎙 Escuchar"
+        )
         self.listen.setEnabled(state != "processing")
         if text:
             kind = {"listening": "listening", "processing": "busy"}.get(state, "paused")
@@ -222,7 +224,9 @@ class SessionStrip(QFrame):
         self._show_lines(shown)
 
     def show_original(self, text: str) -> None:
-        self._show_lines([transcript_line_html("Original", text, partial=True, font_px=13)])
+        self._show_lines(
+            [transcript_line_html("Original", text, partial=True, font_px=13)]
+        )
 
     def _show_lines(self, lines: list[str]) -> None:
         self._heard.setVisible(True)
@@ -400,7 +404,11 @@ class CopilotSession(QObject):
             (s.hotkey_ask_manual, self.ask, "preguntar"),
             (s.hotkey_screen_challenge, self.host.start_capture, "captura de pantalla"),
             (s.hotkey_listen, self.controller.toggle_listening, "escuchar"),
-            (s.hotkey_listen_cancel, self.controller.cancel_listening, "cancelar escucha"),
+            (
+                s.hotkey_listen_cancel,
+                self.controller.cancel_listening,
+                "cancelar escucha",
+            ),
         )
         problems = find_conflicts({label: combo for combo, _a, label in bindings})
         duplicated = {p.split("»")[0].lstrip("«") for p in problems}
@@ -436,7 +444,11 @@ class CopilotSession(QObject):
         )
         self.strip.set_paused(False)
         self.host.show_session_strip(True)
-        label = "Asistencia en conversación" if mode == "conversation" else "Traducción en vivo"
+        label = (
+            "Asistencia en conversación"
+            if mode == "conversation"
+            else "Traducción en vivo"
+        )
         self.host.add_chat_widget(SystemNote(f"▶ {label} iniciada"))
 
     def _on_status(self, component: str, text: str) -> None:
@@ -458,11 +470,15 @@ class CopilotSession(QObject):
 
     def _on_transcript(self, event: TranscriptEvent) -> None:
         if self.controller.mode == "conversation":
-            self.strip.show_transcript(event.source.speaker_label, event.text, event.final)
+            self.strip.show_transcript(
+                event.source.speaker_label, event.text, event.final
+            )
 
     def _on_answer_started(self, item: QAItem) -> None:
         self._current_item = item.id
-        self.host.add_chat_widget(UserMessage(item.question, role="INTERLOCUTOR PREGUNTA"))
+        self.host.add_chat_widget(
+            UserMessage(item.question, role="INTERLOCUTOR PREGUNTA")
+        )
         self._answer = AssistantMessage(
             item.model or "", role="TU RESPUESTA · para decir en voz alta", font_px=15.0
         )

@@ -739,7 +739,9 @@ class BridgeWindow(QMainWindow):
             action.triggered.connect(slot)
             return action
 
-        control = add(menu, "settings", "Centro de Control…", lambda: self.open_control_center())
+        control = add(
+            menu, "settings", "Centro de Control…", lambda: self.open_control_center()
+        )
         bold = control.font()
         bold.setBold(True)
         control.setFont(bold)
@@ -831,18 +833,40 @@ class BridgeWindow(QMainWindow):
             ).setToolTip("Transcribe y traduce lo que se dice")
         else:
             if session.controller.uses_listen_windows:
-                add("copilot", "Escuchar ahora / terminar", session.controller.toggle_listening)
+                add(
+                    "copilot",
+                    "Escuchar ahora / terminar",
+                    session.controller.toggle_listening,
+                )
             else:
                 paused = session.controller.paused
-                add("stop", "Reanudar el audio" if paused else "Pausar el audio", session.controller.toggle_pause)
+                add(
+                    "stop",
+                    "Reanudar el audio" if paused else "Pausar el audio",
+                    session.controller.toggle_pause,
+                )
             add("close", "Finalizar la sesión", session.stop)
         menu.addSection("Más")
         add("instructions", "Preguntar por escrito…", session.ask)
         has_translation = session.has_translation()
-        add("diagnostics", "Exportar la traducción…", session.export_translation, has_translation)
-        add("sparkles", "Resumir la traducción", session.summarize_translation, has_translation)
+        add(
+            "diagnostics",
+            "Exportar la traducción…",
+            session.export_translation,
+            has_translation,
+        )
+        add(
+            "sparkles",
+            "Resumir la traducción",
+            session.summarize_translation,
+            has_translation,
+        )
         menu.addSeparator()
-        add("settings", "Configurar el copiloto…", lambda: self.open_control_center("copilot"))
+        add(
+            "settings",
+            "Configurar el copiloto…",
+            lambda: self.open_control_center("copilot"),
+        )
         menu.popup(QCursor.pos())
 
     def open_copilot(self, _checked: bool = False) -> None:

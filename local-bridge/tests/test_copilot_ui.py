@@ -71,7 +71,9 @@ def window(qapp, tmp_path, monkeypatch):
     )
     monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *a, **k: None))
     monkeypatch.setattr(
-        QMessageBox, "warning", staticmethod(lambda *a, **k: QMessageBox.StandardButton.No)
+        QMessageBox,
+        "warning",
+        staticmethod(lambda *a, **k: QMessageBox.StandardButton.No),
     )
     cfg = make_config(
         always_on_top=False,
@@ -153,7 +155,9 @@ def test_conversation_flow_goes_to_the_main_window(window):
     assert questions and "Separa lecturas y escrituras." in answers
     assert session.strip.alternative.isEnabled()
     assert "Sugerencia lista" in session.strip.status_text()
-    assert window._last_assistant_text == "Separa lecturas y escrituras."  # ⧉ copia esto
+    assert (
+        window._last_assistant_text == "Separa lecturas y escrituras."
+    )  # ⧉ copia esto
     c.mode = "idle"
     c.sessionChanged.emit("idle")
     assert not session.strip.isVisibleTo(window)
@@ -194,7 +198,9 @@ def test_translation_goes_to_strip_and_history(window):
     )
     c.translationUpdated.emit(provisional)
     assert "Hola a" in session.strip.transcript_html()
-    done = TranslationSegment(2, SourceKind.SYSTEM, 2.0, "Adiós", SegmentStatus.DONE, "Bye")
+    done = TranslationSegment(
+        2, SourceKind.SYSTEM, 2.0, "Adiós", SegmentStatus.DONE, "Bye"
+    )
     c.translationUpdated.emit(done)
     assert any("Bye" in m.text() for m in _messages(window, AssistantMessage))
     assert session.strip.transcript_html() == ""
@@ -207,9 +213,13 @@ def test_start_without_sources_is_rejected_and_offers_settings(window, monkeypat
     s.capture_system = False
     s.capture_microphone = False
     opened: list[str] = []
-    monkeypatch.setattr(window, "open_control_center", lambda page="home": opened.append(page))
     monkeypatch.setattr(
-        QMessageBox, "warning", staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes)
+        window, "open_control_center", lambda page="home": opened.append(page)
+    )
+    monkeypatch.setattr(
+        QMessageBox,
+        "warning",
+        staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes),
     )
     assert not session.start("conversation")
     assert opened == ["copilot"]

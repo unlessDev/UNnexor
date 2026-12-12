@@ -142,7 +142,9 @@ class TitleBar(QWidget):
             "headphones", "Copiloto en tiempo real: conversación o traducción en vivo"
         )
         self._copilot.clicked.connect(self.copilotClicked)
-        self._menu = IconButton("menu", "Menú: Centro de Control, conversación y ventana")
+        self._menu = IconButton(
+            "menu", "Menú: Centro de Control, conversación y ventana"
+        )
         self._menu.clicked.connect(self.menuClicked)
         self._min = IconButton("minimize", "Minimizar a la barra de tareas")
         self._min.clicked.connect(self.minimizeClicked)
@@ -441,7 +443,9 @@ class WelcomeCard(QFrame):
         head.addWidget(LogoLabel(28), 0, Qt.AlignmentFlag.AlignVCenter)
         names = QVBoxLayout()
         names.setSpacing(0)
-        name = QLabel("<span style='color:#f2f4fa'>UN</span><span style='color:#9d91ff'>nexor</span>")
+        name = QLabel(
+            "<span style='color:#f2f4fa'>UN</span><span style='color:#9d91ff'>nexor</span>"
+        )
         name.setObjectName("welcomeName")
         by = QLabel(f"by <b>{author}</b>")
         by.setObjectName("welcomeBy")

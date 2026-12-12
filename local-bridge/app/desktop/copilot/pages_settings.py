@@ -44,7 +44,11 @@ HOTKEYS = (
     ("hotkey_listen_cancel", "Descartar la escucha", "Ctrl+Alt+Shift+X"),
     ("hotkey_toggle_capture", "Pausar / reanudar el audio", "Ctrl+Alt+Shift+C"),
     ("hotkey_ask_manual", "Preguntar por escrito", "Ctrl+Alt+Shift+A"),
-    ("hotkey_screen_challenge", "Capturar una región de la pantalla", "Ctrl+Alt+Shift+S"),
+    (
+        "hotkey_screen_challenge",
+        "Capturar una región de la pantalla",
+        "Ctrl+Alt+Shift+S",
+    ),
 )
 # Etiquetas que usa ``CopilotSession.register_hotkeys`` (mismos conflictos).
 CONFLICT_LABELS = {
@@ -86,7 +90,9 @@ class CopilotSettingsPage(QWidget):
         # --- Audio --------------------------------------------------------
         audio = QGroupBox("Audio que escucha el copiloto")
         audio_form = QFormLayout(audio)
-        audio_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+        audio_form.setFieldGrowthPolicy(
+            QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow
+        )
         self.system = QCheckBox("Audio del sistema (lo que suena en el equipo)")
         self.system_device = QComboBox()
         self.mic = QCheckBox("Micrófono (tu voz)")
@@ -105,7 +111,9 @@ class CopilotSettingsPage(QWidget):
         # --- Conversación -------------------------------------------------
         conversation = QGroupBox("Asistencia en conversación")
         conv_form = QFormLayout(conversation)
-        conv_form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+        conv_form.setFieldGrowthPolicy(
+            QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow
+        )
         self.profile = QComboBox()
         self.profile.setToolTip("Tu perfil y documentos dan contexto a las sugerencias")
         conv_form.addRow("Perfil:", self.profile)
@@ -256,7 +264,11 @@ class CopilotSettingsPage(QWidget):
             self._loading = True
             try:
                 for combo, kind, current in (
-                    (self.system_device, SourceKind.SYSTEM, self._c.settings.system_device),
+                    (
+                        self.system_device,
+                        SourceKind.SYSTEM,
+                        self._c.settings.system_device,
+                    ),
                     (
                         self.mic_device,
                         SourceKind.MICROPHONE,
@@ -339,7 +351,9 @@ class CopilotSettingsPage(QWidget):
     def apply_hotkeys(self) -> bool:
         from .hotkeys import HotkeyError, find_conflicts, parse_hotkey
 
-        values = {key: field.text().strip() for key, field in self.hotkey_fields.items()}
+        values = {
+            key: field.text().strip() for key, field in self.hotkey_fields.items()
+        }
         try:
             for combo in values.values():
                 if combo:

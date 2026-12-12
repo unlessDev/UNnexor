@@ -96,7 +96,9 @@ def main() -> int:
     # posición y ajustes aislados en un INI temporal.
     ini = str(tmp / "bridge.ini")
     setattr(  # noqa: B010 - parche deliberado del módulo para aislar el INI
-        window_module, "QSettings", lambda *_a: QSettings(ini, QSettings.Format.IniFormat)
+        window_module,
+        "QSettings",
+        lambda *_a: QSettings(ini, QSettings.Format.IniFormat),
     )
     setattr(session_module, "CopilotController", lambda _cfg: controller)  # noqa: B010
     ollama = OllamaClient(cfg)
@@ -111,7 +113,9 @@ def main() -> int:
     done: list[object] = []
     controller.answerDone.connect(done.append)
     session.start("conversation")
-    print("sesión:", controller.mode, "| atajos con problemas:", session.hotkey_problems)
+    print(
+        "sesión:", controller.mode, "| atajos con problemas:", session.hotkey_problems
+    )
     pump(app, 18)  # carga del motor de voz y precarga del modelo
     with tempfile.TemporaryDirectory() as wav_dir:
         wav = Path(wav_dir) / "q.wav"

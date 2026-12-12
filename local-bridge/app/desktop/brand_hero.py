@@ -183,7 +183,9 @@ class BrandHero(QWidget):
             glow.setColorAt(1.0, _alpha(color, 0.0))
             p.fillPath(card, QBrush(glow))
 
-    def _paint_grid(self, p: QPainter, rect: QRectF, card: QPainterPath, t: float) -> None:
+    def _paint_grid(
+        self, p: QPainter, rect: QRectF, card: QPainterPath, t: float
+    ) -> None:
         # La rejilla se desvanece hacia los bordes (degradado radial en el trazo).
         fade = QRadialGradient(rect.center(), max(rect.width(), rect.height()) * 0.55)
         fade.setColorAt(0.0, QColor(58, 75, 255, 70))
@@ -203,7 +205,9 @@ class BrandHero(QWidget):
             y += GRID
         p.restore()
 
-    def _paint_border(self, p: QPainter, rect: QRectF, card: QPainterPath, t: float) -> None:
+    def _paint_border(
+        self, p: QPainter, rect: QRectF, card: QPainterPath, t: float
+    ) -> None:
         p.setBrush(Qt.BrushStyle.NoBrush)
         p.setPen(QPen(QColor(255, 255, 255, 16), 1))
         p.drawPath(card)
@@ -253,7 +257,9 @@ class BrandHero(QWidget):
         p.fillPath(path, QBrush(self._brand_gradient(left + un_w, nexor_w, t)))
         p.restore()
 
-    def _paint_tagline(self, p: QPainter, center_x: float, y: float, ease: float) -> None:
+    def _paint_tagline(
+        self, p: QPainter, center_x: float, y: float, ease: float
+    ) -> None:
         font = QFont("Segoe UI")
         font.setPixelSize(12)
         font.setWeight(QFont.Weight.DemiBold)
@@ -270,7 +276,12 @@ class BrandHero(QWidget):
         gap = 12
         for x0, x1, color, inverted in (
             (center_x - width / 2 - gap - 64, center_x - width / 2 - gap, CYAN, False),
-            (center_x + width / 2 + gap - 7, center_x + width / 2 + gap + 57, MAGENTA, True),
+            (
+                center_x + width / 2 + gap - 7,
+                center_x + width / 2 + gap + 57,
+                MAGENTA,
+                True,
+            ),
         ):
             gradient = QLinearGradient(x0, 0, x1, 0)
             gradient.setColorAt(0.0, color if inverted else _alpha(color, 0.0))

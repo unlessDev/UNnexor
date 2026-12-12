@@ -43,7 +43,9 @@ class AppTray(QSystemTrayIcon):
 
         add("window", "Mostrar / ocultar el panel", self.toggle_panel)
         add("settings", "Centro de Control", lambda: window.open_control_center())
-        add("headphones", "Copiloto en tiempo real…", lambda: window.open_copilot_menu())
+        add(
+            "headphones", "Copiloto en tiempo real…", lambda: window.open_copilot_menu()
+        )
         add("capture", "Capturar una región…", lambda: window.start_capture())
         menu.addSeparator()
         add("models", "Modelos de IA…", lambda: window.open_control_center("models"))

@@ -101,7 +101,9 @@ def main() -> int:
     )
     ini = str(tmp / "bridge.ini")
     setattr(  # noqa: B010 - parche deliberado del módulo para aislar el INI
-        window_module, "QSettings", lambda *_a: QSettings(ini, QSettings.Format.IniFormat)
+        window_module,
+        "QSettings",
+        lambda *_a: QSettings(ini, QSettings.Format.IniFormat),
     )
     setattr(session_module, "CopilotController", lambda _cfg: controller)  # noqa: B010
     window = window_module.BridgeWindow(

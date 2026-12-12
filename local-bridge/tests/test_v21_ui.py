@@ -46,7 +46,9 @@ def test_spoken_answer_is_distinct_and_sanitized(window):  # noqa: F811
     controller = window.copilot_session().controller
     item = QAItem(id=7, question="¿Qué es CQRS?", origin="auto", created_at=time.time())
     controller.answerStarted.emit(item)
-    controller.answerChunk.emit(7, "Podrías responder que CQRS separa lecturas y escrituras.")
+    controller.answerChunk.emit(
+        7, "Podrías responder que CQRS separa lecturas y escrituras."
+    )
     item.answer = clean_spoken_answer(
         "Podrías responder que CQRS separa lecturas y escrituras."
     )

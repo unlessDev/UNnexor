@@ -115,7 +115,12 @@ NAV: list[tuple[str, str, str, str]] = [
     ),
     ("privacy", "Privacidad", "shield", "Qué se guarda y cómo borrarlo."),
     ("", "Aplicación", "", ""),
-    ("settings", "Ajustes", "settings", "Modelo, ventana, Ollama y opciones avanzadas."),
+    (
+        "settings",
+        "Ajustes",
+        "settings",
+        "Modelo, ventana, Ollama y opciones avanzadas.",
+    ),
     (
         "support",
         "Extensión y soporte",
@@ -127,9 +132,7 @@ PAGE_KEYS = [key for key, _t, icon, _d in NAV if key and icon]
 REBUILT_ON_SHOW = ("settings",)
 COPILOT_PAGES = ("copilot", "profiles", "engines", "privacy")
 
-CONTROL_QSS = (
-    DIALOG_QSS
-    + f"""
+CONTROL_QSS = DIALOG_QSS + f"""
 QMainWindow {{ background: #0c0e13; }}
 #sidebar {{ background: #0f1116; border-right: 1px solid {BORDER}; }}
 #sidebarBrand {{ border-bottom: 1px solid {BORDER}; }}
@@ -169,7 +172,6 @@ QTabBar::tab:selected {{ color: {TEXT}; border-bottom: 2px solid {ACCENT}; }}
 QStatusBar {{ background: #0f1116; color: {MUTED}; border-top: 1px solid {BORDER}; }}
 QStatusBar QLabel {{ color: {MUTED}; }}
 """
-)
 
 
 # ---------------------------------------------------------------------- #
@@ -316,7 +318,9 @@ def stat_card(title: str) -> tuple[QFrame, QVBoxLayout]:
 
 # Lo que el usuario puede o no puede hacer según las capacidades que Ollama
 # informa para el modelo activo (``/api/show`` → ``capabilities``).
-def describe_capabilities(caps: list[str], ocr_available: bool) -> list[tuple[str, str]]:
+def describe_capabilities(
+    caps: list[str], ocr_available: bool
+) -> list[tuple[str, str]]:
     """[(estado, texto)] con estado ``ok`` | ``warn`` | ``no``."""
     caps = [c.lower() for c in caps]
     if caps and "completion" not in caps and "embedding" in caps:
@@ -332,7 +336,9 @@ def describe_capabilities(caps: list[str], ocr_available: bool) -> list[tuple[st
         ("ok", "Sugerencias del copiloto y traducción en vivo."),
     ]
     if "vision" in caps:
-        rows.append(("ok", "Ver imágenes: analiza tus capturas de pantalla directamente."))
+        rows.append(
+            ("ok", "Ver imágenes: analiza tus capturas de pantalla directamente.")
+        )
     elif ocr_available:
         rows.append(
             (
@@ -508,7 +514,9 @@ class HomePage(QWidget):
     def set_model(self, label: str) -> None:
         self.model.setText(f"<b>{label or 'ninguno'}</b>")
 
-    def set_capabilities(self, rows: Optional[list[tuple[str, str]]], note: str) -> None:
+    def set_capabilities(
+        self, rows: Optional[list[tuple[str, str]]], note: str
+    ) -> None:
         while self.caps_box.count():
             item = self.caps_box.takeAt(0)
             widget = item.widget() if item is not None else None
@@ -619,9 +627,14 @@ class SupportPage(QWidget):
             )
         )
         links = QHBoxLayout()
-        for text, url in (("Repositorio en GitHub", REPO_URL), (f"Portfolio de {AUTHOR}", PORTFOLIO_URL)):
+        for text, url in (
+            ("Repositorio en GitHub", REPO_URL),
+            (f"Portfolio de {AUTHOR}", PORTFOLIO_URL),
+        ):
             link = QPushButton(text)
-            link.clicked.connect(lambda _c=False, u=url: QDesktopServices.openUrl(QUrl(u)))
+            link.clicked.connect(
+                lambda _c=False, u=url: QDesktopServices.openUrl(QUrl(u))
+            )
             links.addWidget(link)
         links.addStretch(1)
         texts.addLayout(links)
@@ -837,7 +850,10 @@ class ControlCenter(QMainWindow):
             from .dialogs import ModelsPanel
 
             self.models = ModelsPanel(
-                bridge._ollama, bridge._cfg.ollama_model, self, downloads=self._downloads
+                bridge._ollama,
+                bridge._cfg.ollama_model,
+                self,
+                downloads=self._downloads,
             )
             self.models.modelSelected.connect(self._on_model_selected)
             return self.models
@@ -849,9 +865,13 @@ class ControlCenter(QMainWindow):
             from .prompt_dialog import PromptDialog
 
             dialog = self._embed(
-                embedded_class(PromptDialog)(bridge.system_prompt(), bridge.apply_settings)
+                embedded_class(PromptDialog)(
+                    bridge.system_prompt(), bridge.apply_settings
+                )
             )
-            dialog.finishedInPage.connect(lambda result: self._prompt_saved(dialog, result))
+            dialog.finishedInPage.connect(
+                lambda result: self._prompt_saved(dialog, result)
+            )
             return self._framed(key, dialog)
         if key == "providers":
             from .providers_dialog import ProvidersDialog
@@ -883,7 +903,9 @@ class ControlCenter(QMainWindow):
         # en memoria mandan si existe (si no, los sobrescribiría al guardar).
         def current() -> CopilotSettings:
             session = bridge.copilot_session(create=False)
-            return session.controller.settings if session else SettingsRepository().load()
+            return (
+                session.controller.settings if session else SettingsRepository().load()
+            )
 
         def save(settings: CopilotSettings) -> None:
             session = bridge.copilot_session(create=False)
