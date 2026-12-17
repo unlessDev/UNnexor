@@ -2,5 +2,5 @@
 # Uso: .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 #   ruff → lint y orden de imports (config en pyproject.toml)
 #   mypy → verificación de tipos (estricta en los paquetes del copiloto)
-ruff>=0.8,<1
+ruff>=0.17.7,<1
 mypy>=2.4.1,<3
