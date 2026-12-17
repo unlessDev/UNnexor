@@ -35,4 +35,4 @@ pypdf>=7.3.0,<8
 ziamath>=0.13,<1
 Pygments>=2.21.0,<3
 pytest>=8,<9
-black>=24,<27
+black>=26.12.0,<27
